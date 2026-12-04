@@ -267,12 +267,13 @@ export default function Travel() {
                     ))}
                   </div>
                   <p className="text-xs text-ivory/40 mt-2">
-                    Plus taxes (about 14%). Rates cover up to 2 adults per room; each extra adult is $20 a night.
+                    Plus taxes (about 14%). Rates cover up to 2 adults per room.
                   </p>
                   <p className="text-xs text-ivory/40 mt-2 leading-relaxed">
-                    <span className="text-gold/80 font-medium">Heads up:</span>{' '}
-                    That fee adds up quickly, so plenty of guests book for 1 to 2 fewer people than
-                    will actually be in the room. Totally up to you!
+                    <span className="text-gold/80 font-medium">Heads up on room rates:</span>{' '}
+                    Some hotels add about $20 per night for each extra person in a room. A lot of
+                    guests book for 1 to 2 fewer people than will actually be staying, which keeps
+                    the charge off the bill. Totally up to you!
                   </p>
 
                   <a
