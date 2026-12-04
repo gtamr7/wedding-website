@@ -269,12 +269,15 @@ export default function Travel() {
                   <p className="text-xs text-ivory/40 mt-2">
                     Plus taxes (about 14%). Rates cover up to 2 adults per room.
                   </p>
-                  <p className="text-xs text-ivory/40 mt-2 leading-relaxed">
-                    <span className="text-gold/80 font-medium">Heads up on room rates:</span>{' '}
-                    Some hotels add about $20 per night for each extra person in a room. A lot of
-                    guests book for 1 to 2 fewer people than will actually be staying, which keeps
-                    the charge off the bill. Totally up to you!
-                  </p>
+                  <div className="flex items-start gap-3 bg-gold/8 rounded-lg p-3 border border-gold/25 mt-4">
+                    <Bell size={18} strokeWidth={2.5} className="text-gold/70 shrink-0 mt-0.5" aria-hidden="true" />
+                    <p className="text-sm text-ivory/80 leading-relaxed">
+                      <span className="text-gold font-medium">Heads up on room rates:</span>{' '}
+                      Some hotels add about $20 per night for each extra person in a room. A lot of
+                      guests book for 1 to 2 fewer people than will actually be staying, which keeps
+                      the charge off the bill. Totally up to you!
+                    </p>
+                  </div>
 
                   <a
                     href={HOTEL.bookingUrl}
