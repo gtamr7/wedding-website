@@ -269,6 +269,11 @@ export default function Travel() {
                   <p className="text-xs text-ivory/40 mt-2">
                     Plus taxes (about 14%). Rates cover up to 2 adults per room; each extra adult is $20 a night.
                   </p>
+                  <p className="text-xs text-ivory/40 mt-2 leading-relaxed">
+                    <span className="text-gold/80 font-medium">Heads up:</span>{' '}
+                    That fee adds up quickly, so plenty of guests book for 1 to 2 fewer people than
+                    will actually be in the room. Totally up to you!
+                  </p>
 
                   <a
                     href={HOTEL.bookingUrl}
