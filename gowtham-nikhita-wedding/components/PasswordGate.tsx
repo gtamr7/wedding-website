@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import ScrollToHash from '@/components/ScrollToHash'
 
 // One password for the whole site. This used to gate only the bet board and the
 // guestbook, with a different word; it now wraps every page from the root
@@ -57,7 +58,7 @@ export default function PasswordGate({ children }: { children: React.ReactNode }
   // olive ground, so this reads as the page still loading rather than a flash
   // of white.
   if (!mounted) return null
-  if (unlocked) return <>{children}</>
+  if (unlocked) return <>{children}<ScrollToHash /></>
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-6 py-16 text-center">

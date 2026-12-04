@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     q: 'Is there a hotel block?',
-    a: 'Our planners are arranging a room block near Miami Beach Botanical Garden, where the ceremony and reception are. We’ll post booking details here as soon as they’re confirmed. We’d recommend going through the block, as the rates will be discounted.',
+    a: 'Yes, at the Hilton Cabana Miami Beach Resort: $269 a night for a king room or $289 for two double beds, plus tax, with the resort fee waived and valet parking at $15 a night. Book with the link in the Travel section, or call 1-800-445-8667 with group code NGW. Please book by January 1, as rooms in the block are limited.',
   },
   {
     q: 'Where can I get outfits for the events?',

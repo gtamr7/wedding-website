@@ -45,6 +45,38 @@ export const VENUES = {
 export type VenueKey = keyof typeof VENUES
 
 /**
+ * The guest room block, signed Dec 3, 2026. Rates, perks and the cancellation
+ * window are from the signed Hilton agreement; the booking link and group code
+ * are from the hotel's group coordinator. The hotel's own cut-off is Jan 26,
+ * 2027, but guests are asked to book by Jan 1 so the block fills while rooms
+ * are still there.
+ */
+export const HOTEL = {
+  name: 'Hilton Cabana Miami Beach Resort',
+  address: '6261 Collins Ave, Miami Beach, FL 33140',
+  mapUrl: 'https://maps.google.com/?q=' + encodeURIComponent('Hilton Cabana Miami Beach Resort, 6261 Collins Ave, Miami Beach, FL 33140'),
+  bookingUrl: 'https://www.hilton.com/en/attend-my-event/miambhf-ngw-4b848644-5b66-453d-a964-80339ce44a97/',
+  groupCode: 'NGW',
+  phone: '1-800-445-8667',
+  phoneTel: '+18004458667',
+  bookBy: 'January 1, 2027',
+  helpPhone: '(678) 499-7520',
+  helpTel: '+16784997520',
+  rates: [
+    { room: '1 king bed', rate: '$269' },
+    { room: '2 double beds', rate: '$289' },
+  ],
+  perks: [
+    'Resort fee waived (normally $35 a night)',
+    'Valet parking for $15 a night (normally $54)',
+    'Group rate for up to 3 days before and after, if rooms are available',
+    'Beach access with 2 chairs and 2 towels per room',
+    'Complimentary bike rental (2 hours) and paddleboard use (1 hour)',
+    'Free Wi-Fi, fitness center access and double Hilton Honors points',
+  ],
+} as const
+
+/**
  * Flip to true once the venues are public. While false the site names no venue
  * at all and the Travel section stays a placeholder — a stale venue is worse
  * than none, because guests book flights and hotels against it.
