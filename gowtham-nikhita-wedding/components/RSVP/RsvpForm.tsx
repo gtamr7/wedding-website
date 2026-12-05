@@ -850,7 +850,7 @@ export default function RsvpForm() {
           {/* Hotel */}
           <div>
             <p className="block text-xs uppercase tracking-widest text-charcoal/50 mb-1">Hotel Accommodation?</p>
-            <p className="text-xs text-charcoal/35 mb-3">Our room block is at the Hilton Cabana Miami Beach. Booking details are in the Travel section of the home page.</p>
+            <p className="text-xs text-charcoal/35 mb-3">Hotel block details coming soon. We&apos;ll share booking info in the next few days.</p>
             <div className="flex gap-4">
               {([{ value: true, label: 'Yes, I need a room' }, { value: false, label: "No, I'm all set" }] as const).map(opt => (
                 <label key={String(opt.value)}
