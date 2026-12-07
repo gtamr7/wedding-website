@@ -275,6 +275,11 @@ export default function Travel() {
                     and give the group code{' '}
                     <span className="font-sans font-semibold tracking-wider text-gold">{HOTEL.groupCode}</span>.
                   </p>
+                  <p className="text-sm text-ivory/70 mt-3 leading-relaxed">
+                    Looking to book any nights outside of Feb 17 and 18? Please call the hotel at{' '}
+                    <a href={`tel:${HOTEL.phoneTel}`} className="text-ivory hover:text-gold underline underline-offset-2">{HOTEL.phone}</a>{' '}
+                    to book those.
+                  </p>
                   <div className="flex items-start gap-3 bg-gold/8 rounded-lg p-3 border border-gold/25 mt-4">
                     <Bell size={18} strokeWidth={2.5} className="text-gold/70 shrink-0 mt-0.5" aria-hidden="true" />
                     <p className="text-sm text-ivory/80 leading-relaxed">
