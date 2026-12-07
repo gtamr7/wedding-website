@@ -267,7 +267,7 @@ export default function Travel() {
                     ))}
                   </div>
                   <p className="text-xs text-ivory/40 mt-2">
-                    Plus taxes (about 14%). Rates cover up to 2 adults per room.
+                    Plus taxes (about 14%).
                   </p>
                   <p className="text-sm text-ivory/70 mt-3 leading-relaxed">
                     Any issues or questions when booking? Call the hotel at{' '}
