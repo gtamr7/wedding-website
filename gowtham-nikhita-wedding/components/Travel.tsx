@@ -2,8 +2,8 @@
 
 import { useRef, useState, useEffect } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
-import { Sun, Bell, MapPin } from 'lucide-react'
-import { VENUES, venueMapUrl, type VenueKey } from '@/lib/wedding'
+import { Sun, Bell, MapPin, Check, ExternalLink } from 'lucide-react'
+import { VENUES, HOTEL, venueMapUrl, type VenueKey } from '@/lib/wedding'
 
 // Photographs of the two venues, chosen by the couple. Each is tagged with the
 // venue it belongs to and rendered beneath that venue's address rather than in
@@ -237,12 +237,83 @@ export default function Travel() {
               <div>
                 <h3 className="font-display text-2xl text-ivory mb-1">Where to Stay</h3>
                 <div className="gold-divider w-12 mb-5" />
-                <div className="flex items-start gap-3 bg-gold/8 rounded-xl p-4 border border-gold/25 mb-5">
-                  <Bell size={18} strokeWidth={2.5} className="text-gold/70 shrink-0 mt-0.5" aria-hidden="true" />
-                  <p className="text-sm text-ivory/70 leading-relaxed">
-                    <span className="text-gold font-medium">Hotel block coming soon.</span>{' '}
-                    We&apos;ll share the booking details here in the next few days. Thank you for
-                    your patience!
+                <div className="rounded-xl border border-gold/30 bg-black/20 p-5 mb-5">
+                  <p className="text-[10px] uppercase tracking-wider text-gold/80 mb-1">Our room block</p>
+                  <p className="text-ivory font-medium">{HOTEL.name}</p>
+                  <p className="text-ivory/60 text-sm mt-1">{HOTEL.address}</p>
+                  <a
+                    href={HOTEL.mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-ivory/50 hover:text-gold transition-colors mt-1"
+                  >
+                    <MapPin size={11} className="shrink-0" />Open in Maps
+                  </a>
+
+                  <div className="flex items-start gap-3 bg-gold/8 rounded-lg p-3 border border-gold/25 mt-4">
+                    <Bell size={18} strokeWidth={2.5} className="text-gold/70 shrink-0 mt-0.5" aria-hidden="true" />
+                    <p className="text-sm text-ivory/80 leading-relaxed">
+                      <span className="text-gold font-medium">Please book by {HOTEL.bookBy}.</span>{' '}
+                      Rooms in the block are limited, so book early to get the group rate.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 mt-4">
+                    {HOTEL.rates.map(r => (
+                      <div key={r.room} className="rounded-lg border border-gold/15 bg-black/15 p-3">
+                        <p className="font-sans text-xl font-semibold text-gold">{r.rate}<span className="text-xs font-normal text-ivory/50"> /night</span></p>
+                        <p className="text-xs text-ivory/70 mt-0.5">{r.room}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs text-ivory/40 mt-2">
+                    Plus taxes (about 14%). Rates cover up to 2 adults per room.
+                  </p>
+                  <div className="flex items-start gap-3 bg-gold/8 rounded-lg p-3 border border-gold/25 mt-4">
+                    <Bell size={18} strokeWidth={2.5} className="text-gold/70 shrink-0 mt-0.5" aria-hidden="true" />
+                    <p className="text-sm text-ivory/80 leading-relaxed">
+                      <span className="text-gold font-medium">Heads up on room rates:</span>{' '}
+                      Some hotels add about $20 per night for each extra person in a room. A lot of
+                      guests book for 1 to 2 fewer people than will actually be staying, which keeps
+                      the charge off the bill. Totally up to you!
+                    </p>
+                  </div>
+
+                  <a
+                    href={HOTEL.bookingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-5 flex items-center justify-center gap-2 bg-gold text-charcoal py-3 rounded-xl font-medium text-sm tracking-wide hover:bg-gold-light transition-colors"
+                  >
+                    <ExternalLink size={15} strokeWidth={2.25} aria-hidden="true" />Book at the group rate
+                  </a>
+                  <p className="text-sm text-ivory/70 mt-3 leading-relaxed">
+                    <span className="text-gold font-medium">Note:</span>{' '}
+                    The booking page may show a resort charge. Please disregard it, since the
+                    resort fee is waived for our block.
+                  </p>
+                  <p className="text-sm text-ivory/60 mt-3 leading-relaxed">
+                    Prefer to call? Dial{' '}
+                    <a href={`tel:${HOTEL.phoneTel}`} className="text-ivory hover:text-gold underline underline-offset-2">{HOTEL.phone}</a>{' '}
+                    and give the group code{' '}
+                    <span className="font-sans font-semibold tracking-wider text-gold">{HOTEL.groupCode}</span>.
+                  </p>
+
+                  <h4 className="text-xs uppercase tracking-widest text-gold/80 mt-6 mb-3">Included with the block</h4>
+                  <ul className="space-y-2">
+                    {HOTEL.perks.map(perk => (
+                      <li key={perk} className="flex items-start gap-2 text-sm text-ivory/70 leading-relaxed">
+                        <Check size={15} strokeWidth={2.5} className="text-gold/80 shrink-0 mt-[3px]" aria-hidden="true" />
+                        <span>{perk}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <p className="text-xs text-ivory/40 mt-5 leading-relaxed">
+                    Check-in is 4 PM and check-out is 11 AM. A card holds each room, and you can cancel
+                    free of charge up to 72 hours before arrival. Any trouble booking? Text or call
+                    Gowtham at{' '}
+                    <a href={`tel:${HOTEL.helpTel}`} className="text-ivory/70 hover:text-gold underline underline-offset-2">{HOTEL.helpPhone}</a>.
                   </p>
                 </div>
 
