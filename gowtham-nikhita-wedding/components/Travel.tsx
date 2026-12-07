@@ -298,6 +298,11 @@ export default function Travel() {
                     The booking page may show a resort charge. Please disregard it, since the
                     resort fee is waived for our block.
                   </p>
+                  <p className="text-sm text-ivory/70 mt-3 leading-relaxed">
+                    <span className="text-gold font-medium">Note:</span>{' '}
+                    If a room or rate does not appear as expected, please call{' '}
+                    <a href={`tel:${HOTEL.phoneTel}`} className="text-ivory hover:text-gold underline underline-offset-2">{HOTEL.phone}</a>.
+                  </p>
                   <p className="text-sm text-ivory/60 mt-3 leading-relaxed">
                     Prefer to call? Dial{' '}
                     <a href={`tel:${HOTEL.phoneTel}`} className="text-ivory hover:text-gold underline underline-offset-2">{HOTEL.phone}</a>{' '}
