@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
-import { Sun, Bell, MapPin, Check, ExternalLink } from 'lucide-react'
+import { Sun, MapPin, Check, ExternalLink } from 'lucide-react'
 import { VENUES, HOTEL, venueMapUrl, type VenueKey } from '@/lib/wedding'
 
 // Photographs of the two venues, chosen by the couple. Each is tagged with the
@@ -250,14 +250,6 @@ export default function Travel() {
                     <MapPin size={11} className="shrink-0" />Open in Maps
                   </a>
 
-                  <div className="flex items-start gap-3 bg-gold/8 rounded-lg p-3 border border-gold/25 mt-4">
-                    <Bell size={18} strokeWidth={2.5} className="text-gold/70 shrink-0 mt-0.5" aria-hidden="true" />
-                    <p className="text-sm text-ivory/80 leading-relaxed">
-                      <span className="text-gold font-medium">Please book by {HOTEL.bookBy}.</span>{' '}
-                      Rooms in the block are limited, so book early to get the group rate.
-                    </p>
-                  </div>
-
                   <div className="grid grid-cols-2 gap-3 mt-4">
                     {HOTEL.rates.map(r => (
                       <div key={r.room} className="rounded-lg border border-gold/15 bg-black/15 p-3">
@@ -266,54 +258,32 @@ export default function Travel() {
                       </div>
                     ))}
                   </div>
-                  <p className="text-xs text-ivory/40 mt-2">
-                    Plus taxes (about 14%).
-                  </p>
-                  <p className="text-sm text-ivory/70 mt-3 leading-relaxed">
-                    Any issues or questions when booking? Call the hotel at{' '}
-                    <a href={`tel:${HOTEL.phoneTel}`} className="text-ivory hover:text-gold underline underline-offset-2">{HOTEL.phone}</a>{' '}
-                    and give the group code{' '}
-                    <span className="font-sans font-semibold tracking-wider text-gold">{HOTEL.groupCode}</span>.
-                  </p>
-                  <p className="text-sm text-ivory/70 mt-3 leading-relaxed">
-                    Looking to book any nights outside of Feb 17 and 18? Please call the hotel at{' '}
-                    <a href={`tel:${HOTEL.phoneTel}`} className="text-ivory hover:text-gold underline underline-offset-2">{HOTEL.phone}</a>{' '}
-                    to book those.
-                  </p>
-                  <div className="flex items-start gap-3 bg-gold/8 rounded-lg p-3 border border-gold/25 mt-4">
-                    <Bell size={18} strokeWidth={2.5} className="text-gold/70 shrink-0 mt-0.5" aria-hidden="true" />
-                    <p className="text-sm text-ivory/80 leading-relaxed">
-                      <span className="text-gold font-medium">Heads up on room rates:</span>{' '}
-                      Some hotels add about $20 per night for each extra person in a room. A lot of
-                      guests book for 1 to 2 fewer people than will actually be staying, which keeps
-                      the charge off the bill. Totally up to you!
-                    </p>
-                  </div>
+                  <p className="text-xs text-ivory/50 mt-2">Plus tax. Please book by {HOTEL.bookBy}.</p>
 
-                  <a
-                    href={HOTEL.bookingUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 flex items-center justify-center gap-2 bg-gold text-charcoal py-3 rounded-xl font-medium text-sm tracking-wide hover:bg-gold-light transition-colors"
-                  >
-                    <ExternalLink size={15} strokeWidth={2.25} aria-hidden="true" />Book at the group rate
-                  </a>
-                  <p className="text-sm text-ivory/70 mt-3 leading-relaxed">
-                    <span className="text-gold font-medium">Note:</span>{' '}
-                    The booking page may show a resort charge. Please disregard it, since the
-                    resort fee is waived for our block.
-                  </p>
-                  <p className="text-sm text-ivory/70 mt-3 leading-relaxed">
-                    <span className="text-gold font-medium">Note:</span>{' '}
-                    If a room or rate does not appear as expected, please call{' '}
-                    <a href={`tel:${HOTEL.phoneTel}`} className="text-ivory hover:text-gold underline underline-offset-2">{HOTEL.phone}</a>.
-                  </p>
-                  <p className="text-sm text-ivory/60 mt-3 leading-relaxed">
-                    Prefer to call? Dial{' '}
-                    <a href={`tel:${HOTEL.phoneTel}`} className="text-ivory hover:text-gold underline underline-offset-2">{HOTEL.phone}</a>{' '}
-                    and give the group code{' '}
-                    <span className="font-sans font-semibold tracking-wider text-gold">{HOTEL.groupCode}</span>.
-                  </p>
+                  <h4 className="text-xs uppercase tracking-widest text-gold/80 mt-6 mb-3">How to book</h4>
+                  <div className="space-y-3">
+                    <div className="rounded-lg border border-gold/25 bg-gold/8 p-3">
+                      <p className="text-sm text-ivory font-medium">Staying Feb 17 and 18</p>
+                      <a
+                        href={HOTEL.bookingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2.5 flex items-center justify-center gap-2 bg-gold text-charcoal py-3 rounded-xl font-medium text-sm tracking-wide hover:bg-gold-light transition-colors"
+                      >
+                        <ExternalLink size={15} strokeWidth={2.25} aria-hidden="true" />Book online
+                      </a>
+                    </div>
+                    <div className="rounded-lg border border-gold/25 bg-gold/8 p-3">
+                      <p className="text-sm text-ivory font-medium">Adding nights before or after?</p>
+                      <p className="text-sm text-ivory/70 mt-1">
+                        Call{' '}
+                        <a href={`tel:${HOTEL.phoneTel}`} className="text-ivory hover:text-gold underline underline-offset-2">{HOTEL.phone}</a>{' '}
+                        and give code{' '}
+                        <span className="font-sans font-semibold tracking-wider text-gold">{HOTEL.groupCode}</span>.
+                        Same number for any questions.
+                      </p>
+                    </div>
+                  </div>
 
                   <h4 className="text-xs uppercase tracking-widest text-gold/80 mt-6 mb-3">Included with the block</h4>
                   <ul className="space-y-2">
@@ -324,18 +294,11 @@ export default function Travel() {
                       </li>
                     ))}
                   </ul>
-
-                  <p className="text-xs text-ivory/40 mt-5 leading-relaxed">
-                    Check-in is 4 PM and check-out is 11 AM. A card holds each room, and you can cancel
-                    free of charge up to 72 hours before arrival. Any trouble booking? Text or call
-                    Gowtham at{' '}
-                    <a href={`tel:${HOTEL.helpTel}`} className="text-ivory/70 hover:text-gold underline underline-offset-2">{HOTEL.helpPhone}</a>.
-                  </p>
                 </div>
 
                 <p className="text-sm text-ivory/60 leading-relaxed">
-                  After the ceremony on the 18th, guests are encouraged to head back to their
-                  accommodations to rest and get ready for the reception at 6 PM.
+                  Between the ceremony and the 6 PM reception on the 18th, head back to your
+                  hotel to rest and get ready.
                 </p>
               </div>
             </FadeIn>
