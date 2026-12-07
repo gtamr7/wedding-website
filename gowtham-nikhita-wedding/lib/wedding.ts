@@ -64,7 +64,7 @@ export const HOTEL = {
   helpTel: '+16784997520',
   rates: [
     { room: '1 king bed', rate: '$269' },
-    { room: '2 queen beds', rate: '$269' },
+    { room: '2 queen beds', rate: '$289' },
   ],
   perks: [
     'Resort fee waived (normally $35 a night)',

@@ -269,6 +269,12 @@ export default function Travel() {
                   <p className="text-xs text-ivory/40 mt-2">
                     Plus taxes (about 14%). Rates cover up to 2 adults per room.
                   </p>
+                  <p className="text-sm text-ivory/70 mt-3 leading-relaxed">
+                    Any issues or questions when booking? Call the hotel at{' '}
+                    <a href={`tel:${HOTEL.phoneTel}`} className="text-ivory hover:text-gold underline underline-offset-2">{HOTEL.phone}</a>{' '}
+                    and give the group code{' '}
+                    <span className="font-sans font-semibold tracking-wider text-gold">{HOTEL.groupCode}</span>.
+                  </p>
                   <div className="flex items-start gap-3 bg-gold/8 rounded-lg p-3 border border-gold/25 mt-4">
                     <Bell size={18} strokeWidth={2.5} className="text-gold/70 shrink-0 mt-0.5" aria-hidden="true" />
                     <p className="text-sm text-ivory/80 leading-relaxed">
