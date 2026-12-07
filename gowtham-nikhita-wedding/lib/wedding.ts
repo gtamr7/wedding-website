@@ -71,7 +71,7 @@ export const HOTEL = {
     'Valet parking for $15 a night (normally $54)',
     'Group rate for extra nights before and after the wedding, like arriving Tuesday, Feb 16, while rooms last',
     'Early check-in on Wednesday, Feb 17 requested for our group (not guaranteed, but the hotel will try their best to accommodate). Please call the hotel the day before your check-in to ask',
-    'Arriving before your room is ready? The front desk should be able to hold your bags',
+    'Arriving before your room is ready? The front desk will hold your bags',
     'Beach access with 2 chairs and 2 towels per room',
     'Complimentary bike rental (2 hours) and paddleboard use (1 hour)',
     'Free Wi-Fi, fitness center access and double Hilton Honors points',
