@@ -35,7 +35,7 @@ const faqs = [
   },
   {
     q: 'Where can I get outfits for the events?',
-    // Tracking parameters (gclid, utm_*, srsltid) were stripped from these —
+    // Tracking parameters (gclid, utm_*, srsltid, gad_*, wp*) were stripped from these —
     // they came from ad clicks and would have passed those click IDs on to
     // every guest.
     a: (
@@ -47,10 +47,20 @@ const faqs = [
 
         <p className="mt-4 text-xs uppercase tracking-widest text-charcoal/45">In store</p>
         <p className="mt-1">
-          Both are at Global Mall:{' '}
-          <FaqLink href="https://www.google.com/maps/search/?api=1&query=Ladlee%20Global%20Mall">Ladlee</FaqLink>
+          At{' '}
+          <FaqLink href="https://www.google.com/maps/search/?api=1&query=Global%20Mall%20Norcross%20GA">Global Mall</FaqLink>
+          {' '}in Norcross:{' '}
+          <FaqLink href="https://www.google.com/maps/search/?api=1&query=Ladlee%20Global%20Mall%20Norcross%20GA">Ladlee</FaqLink>,{' '}
+          <FaqLink href="https://www.google.com/maps/search/?api=1&query=Rahul%27s%20Clothing%20Global%20Mall%20Norcross%20GA">Rahul&apos;s Clothing</FaqLink>
           {' '}and{' '}
-          <FaqLink href="https://www.google.com/maps/search/?api=1&query=Rahul%27s%20Clothing%20Global%20Mall">Rahul&apos;s Clothing</FaqLink>.
+          <FaqLink href="https://www.google.com/maps/search/?api=1&query=Radhika%20Collection%20Global%20Mall%20Norcross%20GA">Radhika Collection</FaqLink>.
+        </p>
+        <p className="mt-1">
+          Also worth a visit:{' '}
+          <FaqLink href="https://www.google.com/maps/search/?api=1&query=Traditional%20Vogue%20Duluth%20GA">Traditional Vogue</FaqLink>
+          {' '}in Duluth and{' '}
+          <FaqLink href="https://www.google.com/maps/search/?api=1&query=Mirage%20Sarees%20Decatur%20GA">Mirage Sarees</FaqLink>
+          {' '}in Decatur.
         </p>
 
         <p className="mt-4 text-xs uppercase tracking-widest text-charcoal/45">Online</p>
@@ -62,6 +72,7 @@ const faqs = [
             ['Kalista', 'https://kalistastudio.in/collections/lehenga-sets'],
             ['Aza', 'https://www.azafashions.com/en-us/wedding'],
             ['Kalki', 'https://www.kalkifashion.com/'],
+            ['Mirraw', 'https://www.mirraw.com/'],
           ].map(([label, href], i, arr) => (
             <li key={href}>
               <FaqLink href={href}>{label}</FaqLink>{i < arr.length - 1 && <span className="text-charcoal/30">,</span>}
@@ -70,7 +81,7 @@ const faqs = [
         </ul>
 
         <p className="mt-4 text-sm text-charcoal/50">
-          Shipping from overseas can take a few weeks, so give yourself time if you order online.
+          If you order from an international shop, please allow up to 3 weeks for shipping.
         </p>
       </>
     ),
