@@ -2,17 +2,13 @@ import { BedDouble, MapPin } from 'lucide-react'
 import { SangeetIcon, DiyaIcon, CheersIcon } from '@/components/icons/EventIcons'
 import { VENUES, HOTEL, venueMapUrl } from '@/lib/wedding'
 
-// An illustrated map of the wedding weekend: the room-block hotel, the two
-// venues, and the drive from the hotel to each event.
+// A map of the wedding weekend: the room-block hotel, the two venues, and the
+// drive from the hotel to each event, drawn over a real street map so guests
+// recognise the roads and neighbourhood names.
 //
-// It is drawn by hand rather than embedded from a map provider, so it can wear
-// the site's own olive and gold instead of a stock street map, and so it costs
-// nothing to load. The coastline is simplified on purpose. It is accurate
-// enough to show which side of the bay each place is on and roughly how far
-// apart they are, which is all a guest needs before tapping "Open in Maps".
-//
-// Everything is placed by latitude and longitude through xy() below, so a
-// shoreline or a pin can be corrected by editing a coordinate, not a pixel.
+// Everything on top of the street map is placed by latitude and longitude
+// through xy() below, so a pin can be corrected by editing a coordinate, not a
+// pixel. The coast sketch underneath only shows while the street map loads.
 
 type LatLon = readonly [lat: number, lon: number]
 
@@ -119,51 +115,15 @@ const ISLETS = [
   islet([25.7738, -80.1720], 0.0140, 0.0022, -3), // Port of Miami
 ]
 
-// ── Roads ────────────────────────────────────────────────────────────────────
-// Only the roads that orient a guest: the beach road, the mainland boulevard,
-// and the causeways across the bay.
-
-const ROADS: LatLon[][] = [
-  // Collins Ave, the length of the beach and over Haulover Inlet
-  [[25.765, -80.1330], [25.776, -80.1310], [25.785, -80.1296], [25.796, -80.1276], [25.808, -80.1246], [25.820, -80.1227], [25.832, -80.1216], [25.844, -80.1208], [25.856, -80.1205], [25.870, -80.1207], [25.884, -80.1212], [25.900, -80.1227], [25.915, -80.1222], [25.930, -80.1213], [25.960, -80.1212]],
-  // Biscayne Blvd (US 1)
-  [[25.765, -80.1905], [25.785, -80.1900], [25.805, -80.1898], [25.830, -80.1865], [25.850, -80.1840], [25.865, -80.1800], [25.878, -80.1735], [25.889, -80.1650], [25.902, -80.1610], [25.918, -80.1568], [25.935, -80.1528], [25.960, -80.1490]],
-  // W Dixie Hwy
-  [[25.870, -80.1890], [25.890, -80.1790], [25.910, -80.1680], [25.929, -80.1578], [25.960, -80.1520]],
-  // NE 163rd St and the Sunny Isles Causeway
-  [[25.9285, -80.2100], [25.9285, -80.1700], [25.9290, -80.1400], [25.9300, -80.1225]],
-  // 96th St and the Broad Causeway
-  [[25.8890, -80.1660], [25.8880, -80.1530], [25.8865, -80.1395], [25.8848, -80.1290], [25.8845, -80.1212]],
-  // 79th St Causeway
-  [[25.8480, -80.2100], [25.8480, -80.1795], [25.8490, -80.1570], [25.8520, -80.1440], [25.8565, -80.1205]],
-  // I-195 and the Julia Tuttle Causeway, to 41st St
-  [[25.8105, -80.2100], [25.8100, -80.1860], [25.8112, -80.1400], [25.8125, -80.1225]],
-  // Venetian Causeway
-  [[25.7926, -80.1878], [25.7926, -80.1440]],
-  // I-395 and the MacArthur Causeway
-  [[25.7860, -80.2100], [25.7860, -80.1895], [25.7840, -80.1745], [25.7790, -80.1550], [25.7735, -80.1428]],
-]
-
 // ── Places ───────────────────────────────────────────────────────────────────
 
 const HOTEL_AT: LatLon = [25.8437, -80.1206]
 const MONASTERY_AT: LatLon = [25.92915, -80.15727]
 const GARDEN_AT: LatLon = [25.7955, -80.1366]
 
-/** Drives from the hotel. The lines follow the likely roads; the times are
- *  estimates for when a guest would leave for each event (see DRIVES). */
-const ROUTE_TO_SANGEET: LatLon[] = [
-  HOTEL_AT, [25.856, -80.1206], [25.870, -80.1207], [25.8845, -80.1212], [25.8848, -80.1290],
-  [25.8865, -80.1395], [25.8880, -80.1530], [25.8890, -80.1640], [25.900, -80.1612], [25.915, -80.1575],
-  [25.9265, -80.1550], [25.9286, -80.1568], MONASTERY_AT,
-]
-const ROUTE_TO_GARDEN: LatLon[] = [
-  HOTEL_AT, [25.835, -80.1218], [25.825, -80.1228], [25.813, -80.1238], [25.803, -80.1266],
-  [25.7975, -80.1298], [25.7957, -80.1322], [25.7955, -80.1348], GARDEN_AT,
-]
-
 /**
- * Distances are measured along the route lines above. Times are estimates,
+ * Distances are along the likely roads (Collins Ave and the Broad Causeway
+ * for the Sangeet, Collins and Indian Creek for the garden). Times are estimates,
  * not quotes from a maps service, for the hour a guest would set out:
  *  - Sangeet starts 6 PM on a Wednesday, so guests leave around 5:15 into
  *    weekday rush hour on Collins, the causeway and Biscayne Blvd.
@@ -177,81 +137,86 @@ const DRIVES = {
   fll: { miles: '25 mi', time: '35–50 min' },
 } as const
 
-// ── Looks ────────────────────────────────────────────────────────────────────
-// Two palettes, both from the site's olive and gold. "olive" sits into the
-// Travel section like the cards around it; "ivory" reads as a printed insert,
-// like the invitation. MAP_LOOK picks one.
+// ── Street map tiles ─────────────────────────────────────────────────────────
+// CARTO's Voyager street map, from OpenStreetMap data. The tiles load in the
+// guest's browser straight from CARTO's CDN; nothing is stored on our side.
+// Each tile is placed by its corner coordinates through xy(), so the pins and
+// lines drawn on top line up with the streets underneath.
 
-type Look = {
-  water: string; waves: string; wavesOpacity: number
-  land: string; coast: string; coastOpacity: number
-  road: string; roadOpacity: number
-  halo: string; route: string; routeUnder: string
-  text: string; soft: string; accent: string
-  tagBg: string; tagText: string
-  hotelFill: string; hotelRing: string; hotelIcon: string
-  frame: string
+const TILE_ZOOM = 12
+const TILE_URL = (x: number, y: number) =>
+  `https://${'abcd'[(x + y) % 4]}.basemaps.cartocdn.com/rastertiles/voyager/${TILE_ZOOM}/${x}/${y}@2x.png`
+
+const n = 2 ** TILE_ZOOM
+const lonToTile = (lon: number) => ((lon + 180) / 360) * n
+const latToTile = (lat: number) => {
+  const r = (lat * Math.PI) / 180
+  return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n
+}
+const tileToLon = (x: number) => (x / n) * 360 - 180
+const tileToLat = (y: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))) * 180) / Math.PI
+
+const TILES = (() => {
+  const tiles: { key: string; href: string; x: number; y: number; w: number; h: number }[] = []
+  for (let tx = Math.floor(lonToTile(BOUNDS.west)); tx <= Math.floor(lonToTile(BOUNDS.east)); tx++) {
+    for (let ty = Math.floor(latToTile(BOUNDS.north)); ty <= Math.floor(latToTile(BOUNDS.south)); ty++) {
+      const [x0, y0] = xy([tileToLat(ty), tileToLon(tx)])
+      const [x1, y1] = xy([tileToLat(ty + 1), tileToLon(tx + 1)])
+      // A hair of overlap so no seam shows between neighbours.
+      tiles.push({ key: `${tx}-${ty}`, href: TILE_URL(tx, ty), x: r1(x0), y: r1(y0), w: r1(x1 - x0 + 0.6), h: r1(y1 - y0 + 0.6) })
+    }
+  }
+  return tiles
+})()
+
+// ── Drawing ──────────────────────────────────────────────────────────────────
+
+const OLIVE = '#4A5C2F'
+const OLIVE_INK = '#2F3B1C'
+const GOLD = '#B8972A'
+const GOLD_DEEP = '#8C7220'
+const IVORY = '#FDFCF8'
+
+/** A gentle arc from the hotel to a venue. It shows which way to head, not the
+ *  turn-by-turn route, so it never pretends to follow a particular street. */
+function arc(from: LatLon, to: LatLon, bend: number) {
+  const [x0, y0] = xy(from)
+  const [x1, y1] = xy(to)
+  const mx = (x0 + x1) / 2
+  const my = (y0 + y1) / 2
+  const len = Math.hypot(x1 - x0, y1 - y0)
+  // Control point off the midpoint, at right angles to the chord.
+  const cx = mx + ((y1 - y0) / len) * bend
+  const cy = my - ((x1 - x0) / len) * bend
+  return {
+    d: `M${r1(x0)} ${r1(y0)} Q${r1(cx)} ${r1(cy)} ${r1(x1)} ${r1(y1)}`,
+    // The curve's own midpoint, for its distance tag.
+    mid: [r1(0.25 * x0 + 0.5 * cx + 0.25 * x1), r1(0.25 * y0 + 0.5 * cy + 0.25 * y1)] as const,
+  }
 }
 
-const LOOKS = {
-  olive: {
-    water: '#2E3B1C', waves: '#FDFCF8', wavesOpacity: 0.05,
-    land: '#5C6F3D', coast: '#D4B84A', coastOpacity: 0.4,
-    road: '#FDFCF8', roadOpacity: 0.14,
-    halo: 'rgba(30, 38, 18, 0.9)', route: '#D4B84A', routeUnder: 'rgba(30, 38, 18, 0.9)',
-    text: '#FDFCF8', soft: 'rgba(253, 252, 248, 0.62)', accent: '#D4B84A',
-    tagBg: '#1C1C1A', tagText: 'rgba(253, 252, 248, 0.85)',
-    hotelFill: '#FDFCF8', hotelRing: '#B8972A', hotelIcon: '#4A5C2F',
-    frame: 'border-gold/30',
-  },
-  ivory: {
-    water: '#D3DCBE', waves: '#4A5C2F', wavesOpacity: 0.08,
-    land: '#FBF8EF', coast: '#B8972A', coastOpacity: 0.6,
-    road: '#6B7D4A', roadOpacity: 0.2,
-    halo: 'rgba(246, 244, 233, 0.92)', route: '#A8861F', routeUnder: 'rgba(253, 252, 248, 0.95)',
-    text: '#2F3B1C', soft: 'rgba(47, 59, 28, 0.62)', accent: '#8C7220',
-    tagBg: '#FDFCF8', tagText: '#2F3B1C',
-    hotelFill: '#4A5C2F', hotelRing: '#FDFCF8', hotelIcon: '#FDFCF8',
-    frame: 'border-gold/60',
-  },
-} as const satisfies Record<string, Look>
+const TO_SANGEET = arc(HOTEL_AT, MONASTERY_AT, 46)
+const TO_GARDEN = arc(HOTEL_AT, GARDEN_AT, -26)
 
-export const MAP_LOOK: keyof typeof LOOKS = 'olive'
-const L: Look = LOOKS[MAP_LOOK]
-
-const haloText = {
-  stroke: L.halo,
-  strokeWidth: 3.5,
-  strokeLinejoin: 'round',
-  paintOrder: 'stroke',
-} as const
-
-function PlaceLabel({ at, dx = 0, dy = 0, children, anchor = 'start', size = 9.5 }: {
-  at: LatLon; dx?: number; dy?: number; children: string; anchor?: 'start' | 'middle' | 'end'; size?: number
-}) {
-  const [x, y] = xy(at)
+/** An ivory label card, like a place card at a table. */
+function Card({ x, y, w, h, children }: { x: number; y: number; w: number; h: number; children: React.ReactNode }) {
   return (
-    <text
-      x={r1(x + dx)} y={r1(y + dy)} textAnchor={anchor}
-      className="font-sans uppercase" fontSize={size} letterSpacing="0.12em" fill={L.soft}
-      {...haloText}
-    >
+    <g transform={`translate(${r1(x)} ${r1(y)})`}>
+      <rect width={w} height={h} rx={8} fill={IVORY} fillOpacity={0.96} stroke={GOLD} strokeOpacity={0.55} strokeWidth={0.8} filter="url(#wm-shadow-soft)" />
       {children}
-    </text>
+    </g>
   )
 }
 
-/** A route's distance tag, centred on a point. */
-function RouteTag({ at, dx = 0, dy = 0, lines }: { at: LatLon; dx?: number; dy?: number; lines: [string, string] }) {
-  const [x0, y0] = xy(at)
-  const x = x0 + dx
-  const y = y0 + dy
-  const w = 76
+/** A drive's distance tag, centred on a point. */
+function RouteTag({ at, lines }: { at: readonly [number, number]; lines: [string, string] }) {
+  const [x, y] = at
+  const w = 78
   return (
     <g filter="url(#wm-shadow-soft)">
-      <rect x={r1(x - w / 2)} y={r1(y - 15)} width={w} height={30} rx={15} fill={L.tagBg} fillOpacity={0.92} stroke={L.route} strokeOpacity={0.8} strokeWidth={1} />
-      <text x={r1(x)} y={r1(y - 2.5)} textAnchor="middle" className="font-sans" fontSize={11} fontWeight={600} fill={L.accent}>{lines[0]}</text>
-      <text x={r1(x)} y={r1(y + 9.5)} textAnchor="middle" className="font-sans" fontSize={9.5} fill={L.tagText}>{lines[1]}</text>
+      <rect x={r1(x - w / 2)} y={r1(y - 15)} width={w} height={30} rx={15} fill={OLIVE} stroke={IVORY} strokeWidth={1.2} />
+      <text x={r1(x)} y={r1(y - 2.5)} textAnchor="middle" className="font-sans" fontSize={11} fontWeight={600} fill="#D4B84A">{lines[0]}</text>
+      <text x={r1(x)} y={r1(y + 9.5)} textAnchor="middle" className="font-sans" fontSize={9.5} fill={IVORY}>{lines[1]}</text>
     </g>
   )
 }
@@ -262,7 +227,7 @@ function EventPin({ at, children, width = 32 }: { at: LatLon; children: React.Re
   const h = 32
   return (
     <g transform={`translate(${r1(x)} ${r1(y)})`}>
-      <rect x={-width / 2} y={-h / 2} width={width} height={h} rx={h / 2} fill="#B8972A" stroke="#FDFCF8" strokeWidth={2} filter="url(#wm-shadow)" />
+      <rect x={-width / 2} y={-h / 2} width={width} height={h} rx={h / 2} fill={GOLD} stroke={IVORY} strokeWidth={2} filter="url(#wm-shadow)" />
       {children}
     </g>
   )
@@ -274,8 +239,6 @@ function MapArt() {
   const [gx, gy] = xy(GARDEN_AT)
   const mile = 1.609 * PX_PER_KM
   const at = (p: LatLon) => xy(p).map(r1) as [number, number]
-  const [bayX, bayY] = at([25.835, -80.1625])
-  const [oceanX, oceanY] = at([25.872, -80.093])
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="block w-full h-auto" role="img" aria-labelledby="wm-title wm-desc">
@@ -284,23 +247,23 @@ function MapArt() {
         {`The ${HOTEL.name} is on the beach in Miami Beach. The Sangeet, at the ${VENUES.monastery.name}, is ${DRIVES.sangeet.miles} north across Biscayne Bay. The ceremony and reception, at the ${VENUES.garden.name}, are ${DRIVES.garden.miles} south in Miami Beach.`}
       </desc>
       <defs>
-        <pattern id="wm-waves" width="14" height="9" patternUnits="userSpaceOnUse">
-          <path d="M0 6 Q3.5 3.5 7 6 T14 6" fill="none" stroke={L.waves} strokeOpacity={L.wavesOpacity} strokeWidth={0.8} />
-        </pattern>
+        {/* Softens the stock street map toward the site's warm ivory and sage. */}
+        <filter id="wm-tint" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="saturate" values="0.6" />
+          <feColorMatrix type="matrix" values="0.95 0 0 0 0.04  0 0.96 0 0 0.04  0 0 0.84 0 0.04  0 0 0 1 0" />
+        </filter>
         <filter id="wm-shadow" x="-50%" y="-50%" width="200%" height="200%">
-          <feDropShadow dx="0" dy="1.5" stdDeviation="2" floodColor="#000" floodOpacity="0.4" />
+          <feDropShadow dx="0" dy="1.5" stdDeviation="2" floodColor="#000" floodOpacity="0.35" />
         </filter>
         <filter id="wm-shadow-soft" x="-20%" y="-40%" width="140%" height="180%">
-          <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#000" floodOpacity="0.2" />
+          <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#000" floodOpacity="0.18" />
         </filter>
       </defs>
 
-      {/* Water */}
-      <rect width={W} height={H} fill={L.water} />
-      <rect width={W} height={H} fill="url(#wm-waves)" />
-
-      {/* Land, with a fine gilded coastline */}
-      <g fill={L.land} stroke={L.coast} strokeOpacity={L.coastOpacity} strokeWidth={0.9} strokeLinejoin="round">
+      {/* While the tiles load (or if they can't), a plain sketch of the coast
+          stands in, so the pins never float on a blank card. */}
+      <rect width={W} height={H} fill="#DCE3DA" />
+      <g fill="#F4F1E6">
         <path d={smooth(MAINLAND, true)} />
         <path d={smooth(MIAMI_BEACH, true)} />
         <path d={smooth(SUNNY_ISLES, true)} />
@@ -310,70 +273,44 @@ function MapArt() {
         ))}
       </g>
 
-      {/* Roads */}
-      <g fill="none" stroke={L.road} strokeOpacity={L.roadOpacity} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round">
-        {ROADS.map((r, k) => <path key={k} d={smooth(r)} />)}
+      {/* The street map */}
+      <g filter="url(#wm-tint)">
+        {TILES.map(t => (
+          <image key={t.key} href={t.href} x={t.x} y={t.y} width={t.w} height={t.h} preserveAspectRatio="none" />
+        ))}
       </g>
+      {/* A whisper of olive over the whole map, to settle it into the page. */}
+      <rect width={W} height={H} fill={OLIVE} fillOpacity={0.06} />
 
-      {/* Title, in the open water top right */}
-      <text x={W - 16} y={34} textAnchor="end" className="font-script" fontSize={27} fill={L.accent}>Our Wedding</text>
-      <text x={W - 16} y={62} textAnchor="end" className="font-script" fontSize={27} fill={L.accent}>Weekend</text>
-      <text x={W - 16} y={80} textAnchor="end" className="font-sans" fontSize={8.5} letterSpacing="0.2em" fill={L.soft}>FEB 17–18, 2027</text>
-
-      {/* Water and area names */}
-      <text x={bayX} y={bayY} textAnchor="middle" className="font-display" fontSize={19} letterSpacing="0.06em" fill={L.soft} {...haloText}>
-        Biscayne Bay
-      </text>
-      <text x={oceanX} y={oceanY} textAnchor="middle" className="font-display" fontSize={19} letterSpacing="0.06em" fill={L.soft} {...haloText}>
-        <tspan x={oceanX}>Atlantic</tspan>
-        <tspan x={oceanX} dy={21}>Ocean</tspan>
-      </text>
-
-      <PlaceLabel at={[25.9120, -80.1180]} dx={4}>Sunny Isles</PlaceLabel>
-      <PlaceLabel at={[25.8925, -80.1180]} dx={4}>Bal Harbour</PlaceLabel>
-      <PlaceLabel at={[25.8290, -80.1180]} dx={4} size={11}>Miami Beach</PlaceLabel>
-      <PlaceLabel at={[25.7795, -80.1265]} dx={4}>South Beach</PlaceLabel>
-      <PlaceLabel at={[25.8555, -80.1585]} anchor="middle" size={8.5}>North Bay Village</PlaceLabel>
-      <text x={at([25.7795, -80.1990])[0]} y={at([25.7795, -80.1990])[1]} className="font-display" fontSize={20} letterSpacing="0.08em" fill={L.text} fillOpacity={0.75} {...haloText}>
-        Miami
-      </text>
-
-      {/* Drives from the hotel: an underlay keeps the dots crisp where they
-          cross roads and coast. */}
-      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path d={smooth(ROUTE_TO_SANGEET)} stroke={L.routeUnder} strokeWidth={5.5} />
-        <path d={smooth(ROUTE_TO_GARDEN)} stroke={L.routeUnder} strokeWidth={5.5} />
-        <path d={smooth(ROUTE_TO_SANGEET)} stroke={L.route} strokeWidth={2.6} strokeDasharray="1 6" />
-        <path d={smooth(ROUTE_TO_GARDEN)} stroke={L.route} strokeWidth={2.6} strokeDasharray="1 6" />
+      {/* Drives from the hotel */}
+      <g fill="none" strokeLinecap="round">
+        <path d={TO_SANGEET.d} stroke={IVORY} strokeOpacity={0.95} strokeWidth={6.5} />
+        <path d={TO_GARDEN.d} stroke={IVORY} strokeOpacity={0.95} strokeWidth={6.5} />
+        <path d={TO_SANGEET.d} stroke={OLIVE} strokeWidth={2.8} strokeDasharray="1 6.5" />
+        <path d={TO_GARDEN.d} stroke={OLIVE} strokeWidth={2.8} strokeDasharray="1 6.5" />
       </g>
+      <RouteTag at={TO_SANGEET.mid} lines={[DRIVES.sangeet.miles, DRIVES.sangeet.time]} />
+      <RouteTag at={TO_GARDEN.mid} lines={[DRIVES.garden.miles, DRIVES.garden.time]} />
 
-      <RouteTag at={[25.8975, -80.1460]} dy={-4} lines={[DRIVES.sangeet.miles, DRIVES.sangeet.time]} />
-      <RouteTag at={[25.8120, -80.1115]} dx={22} lines={[DRIVES.garden.miles, DRIVES.garden.time]} />
+      {/* Title card, over the open ocean top right */}
+      <Card x={W - 150} y={12} w={138} h={84}>
+        <text x={69} y={32} textAnchor="middle" className="font-script" fontSize={25} fill={GOLD_DEEP}>Our Wedding</text>
+        <text x={69} y={58} textAnchor="middle" className="font-script" fontSize={25} fill={GOLD_DEEP}>Weekend</text>
+        <text x={69} y={74} textAnchor="middle" className="font-sans" fontSize={8.5} letterSpacing="0.2em" fill={OLIVE}>FEB 17–18, 2027</text>
+      </Card>
 
       {/* Airports, both off the edge of the map */}
-      <g className="font-sans" fill={L.text} fillOpacity={0.85}>
-        <g transform={`translate(10 ${at([25.8135, 0])[1]})`}>
-          <path d="M0 0 L8 -5 L8 5 Z" fill={L.accent} />
-          <text x={13} y={-2} fontSize={11} fontWeight={600} fill={L.accent} {...haloText}>MIA</text>
-          <text x={13} y={10} fontSize={9.5} {...haloText}>{`${DRIVES.mia.miles} · ${DRIVES.mia.time}`}</text>
-        </g>
-        <g transform={`translate(${at([0, -80.1880])[0]} 10)`}>
-          <path d="M0 0 L-5 8 L5 8 Z" fill={L.accent} />
-          <text x={10} y={8} fontSize={11} fontWeight={600} fill={L.accent} {...haloText}>FLL</text>
-          <text x={10} y={20} fontSize={9.5} {...haloText}>{`${DRIVES.fll.miles} · ${DRIVES.fll.time}`}</text>
-        </g>
-      </g>
-
-      {/* Compass and scale */}
-      <g transform={`translate(${W - 26} ${H - 62})`} className="font-display">
-        <circle r={12} fill="none" stroke={L.accent} strokeOpacity={0.5} strokeWidth={0.8} />
-        <path d="M0 -10 L3.2 0 L0 -2 L-3.2 0 Z" fill={L.accent} />
-        <path d="M0 10 L3.2 0 L0 2 L-3.2 0 Z" fill={L.accent} fillOpacity={0.35} />
-        <text y={-16} textAnchor="middle" fontSize={11} fill={L.accent}>N</text>
-      </g>
-      <g transform={`translate(${r1(W - 20 - mile)} ${H - 16})`} className="font-sans">
-        <path d={`M0 -4 V0 H${r1(mile)} V-4`} fill="none" stroke={L.soft} strokeWidth={1.1} />
-        <text x={r1(mile / 2)} y={-7} textAnchor="middle" fontSize={9} letterSpacing="0.1em" fill={L.soft}>1 MILE</text>
+      <g className="font-sans">
+        <Card x={8} y={at([25.8135, 0])[1] - 17} w={92} h={34}>
+          <path d="M8 17 L15 12.5 L15 21.5 Z" fill={GOLD} />
+          <text x={21} y={15} fontSize={11} fontWeight={600} fill={GOLD_DEEP}>MIA</text>
+          <text x={21} y={27} fontSize={9} fill={OLIVE_INK}>{`${DRIVES.mia.miles} · ${DRIVES.mia.time}`}</text>
+        </Card>
+        <Card x={at([0, -80.1527])[0] - 12} y={6} w={92} h={34}>
+          <path d="M12 7 L7.5 14 L16.5 14 Z" fill={GOLD} />
+          <text x={24} y={15} fontSize={11} fontWeight={600} fill={GOLD_DEEP}>FLL</text>
+          <text x={24} y={27} fontSize={9} fill={OLIVE_INK}>{`${DRIVES.fll.miles} · ${DRIVES.fll.time}`}</text>
+        </Card>
       </g>
 
       {/* Pins */}
@@ -385,23 +322,43 @@ function MapArt() {
         <g transform="translate(2 -9)"><CheersIcon size={18} className="text-charcoal" /></g>
       </EventPin>
       <g transform={`translate(${r1(hx)} ${r1(hy)})`}>
-        <circle r={17} fill={L.hotelFill} stroke={L.hotelRing} strokeWidth={2.5} filter="url(#wm-shadow)" />
-        <BedDouble x={-9} y={-9} width={18} height={18} strokeWidth={2} color={L.hotelIcon} />
+        <circle r={17} fill={OLIVE} stroke={IVORY} strokeWidth={2.5} filter="url(#wm-shadow)" />
+        <BedDouble x={-9} y={-9} width={18} height={18} strokeWidth={2} color={IVORY} />
       </g>
 
-      {/* Pin labels */}
+      {/* Pin labels, on cards so they read over any street */}
       <g className="font-sans">
-        <text x={r1(mx - 22)} y={r1(my - 4)} textAnchor="end" className="font-display" fontSize={20} fill={L.text} {...haloText}>Sangeet</text>
-        <text x={r1(mx - 22)} y={r1(my + 11)} textAnchor="end" fontSize={9.5} fontWeight={500} letterSpacing="0.08em" fill={L.accent} {...haloText}>WED · 6 PM</text>
-        <text x={r1(mx - 22)} y={r1(my + 24)} textAnchor="end" fontSize={9.5} fill={L.soft} {...haloText}>{VENUES.monastery.name}</text>
+        <Card x={8} y={my - 31} w={mx - 32} h={62}>
+          <text x={12} y={23} className="font-display" fontSize={20} fill={OLIVE_INK}>Sangeet</text>
+          <text x={12} y={38} fontSize={9} fontWeight={600} letterSpacing="0.08em" fill={GOLD_DEEP}>WED · 6 PM</text>
+          <text x={12} y={52} fontSize={9.5} fill={OLIVE}>{VENUES.monastery.name}</text>
+        </Card>
 
-        <text x={r1(gx - 32)} y={r1(gy - 4)} textAnchor="end" className="font-display" fontSize={19} fill={L.text} {...haloText}>Ceremony &amp;</text>
-        <text x={r1(gx - 32)} y={r1(gy + 16)} textAnchor="end" className="font-display" fontSize={19} fill={L.text} {...haloText}>Reception</text>
-        <text x={r1(gx - 32)} y={r1(gy + 31)} textAnchor="end" fontSize={9.5} fontWeight={500} letterSpacing="0.08em" fill={L.accent} {...haloText}>THU · 8 AM &amp; 6 PM</text>
-        <text x={r1(gx - 32)} y={r1(gy + 44)} textAnchor="end" fontSize={9.5} fill={L.soft} {...haloText}>Botanical Garden</text>
+        <Card x={gx + 32} y={gy - 30} w={118} h={60}>
+          <text x={11} y={21} className="font-display" fontSize={17} fill={OLIVE_INK}>Ceremony &amp;</text>
+          <text x={11} y={38} className="font-display" fontSize={17} fill={OLIVE_INK}>Reception</text>
+          <text x={11} y={52} fontSize={8.5} fontWeight={600} letterSpacing="0.06em" fill={GOLD_DEEP}>THU · 8 AM &amp; 6 PM</text>
+        </Card>
 
-        <text x={r1(hx + 24)} y={r1(hy - 3)} fontSize={13} fontWeight={600} fill={L.text} {...haloText}>Hilton Cabana</text>
-        <text x={r1(hx + 24)} y={r1(hy + 11)} fontSize={9.5} fontWeight={500} letterSpacing="0.08em" fill={L.accent} {...haloText}>OUR HOTEL</text>
+        <Card x={hx + 24} y={hy - 20} w={104} h={40}>
+          <text x={11} y={18} fontSize={12.5} fontWeight={600} fill={OLIVE_INK}>Hilton Cabana</text>
+          <text x={11} y={31} fontSize={8.5} fontWeight={600} letterSpacing="0.1em" fill={GOLD_DEEP}>OUR HOTEL</text>
+        </Card>
+      </g>
+
+      {/* Scale, and the credit the map's makers ask for */}
+      <g transform={`translate(${r1(W - 18 - mile)} ${H - 14})`} className="font-sans">
+        <rect x={-6} y={-19} width={r1(mile + 12)} height={25} rx={4} fill={IVORY} fillOpacity={0.85} />
+        <path d={`M0 -4 V0 H${r1(mile)} V-4`} fill="none" stroke={OLIVE} strokeWidth={1.1} />
+        <text x={r1(mile / 2)} y={-7} textAnchor="middle" fontSize={8.5} letterSpacing="0.1em" fill={OLIVE}>1 MILE</text>
+      </g>
+      <g className="font-sans" fontSize={7.5} fill={OLIVE_INK} fillOpacity={0.8}>
+        <rect x={0} y={H - 15} width={176} height={15} fill={IVORY} fillOpacity={0.8} />
+        <text x={5} y={H - 4.5}>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+          {' '}
+          <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">© CARTO</a>
+        </text>
       </g>
     </svg>
   )
@@ -415,7 +372,7 @@ export default function WeekendMap() {
       <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] gap-10 lg:gap-14 items-start">
       <Itinerary />
       {/* Full-bleed on phones: every pixel of width goes to legibility. */}
-      <figure className={`-mx-6 sm:mx-0 sm:rounded-2xl overflow-hidden border-y sm:border ${L.frame} shadow-xl order-first lg:order-last`}>
+      <figure className="-mx-6 sm:mx-0 sm:rounded-2xl overflow-hidden border-y sm:border border-gold/60 shadow-xl order-first lg:order-last">
         <MapArt />
       </figure>
       </div>
