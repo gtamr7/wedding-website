@@ -164,31 +164,63 @@ const ROUTE_TO_GARDEN: LatLon[] = [
 
 /**
  * Distances are measured along the route lines above. Times are estimates,
- * not quotes from a maps service: the free-flowing drive at in-town speeds,
- * then padded for the traffic usual at the hour a guest would set out.
+ * not quotes from a maps service, for the hour a guest would set out:
  *  - Sangeet starts 6 PM on a Wednesday, so guests leave around 5:15 into
  *    weekday rush hour on Collins, the causeway and Biscayne Blvd.
- *  - The ceremony starts 8 AM; southbound on the beach at 7:30 is light.
- *  - The reception starts 6 PM; 5:30 on a weekday is the beach's busiest.
+ *  - The garden is a short run down the beach; Gowtham set it at 10–15 min
+ *    for both the 8 AM ceremony and the 6 PM reception.
  */
 const DRIVES = {
-  sangeet: { miles: 'about 8.5 miles', time: '30–40 min', leave: 'around 5:15 PM' },
-  ceremony: { miles: 'about 4 miles', time: '15–20 min', leave: 'around 7:30 AM' },
-  reception: { miles: 'about 4 miles', time: '20–25 min', leave: 'around 5:30 PM' },
-  mia: { miles: 'about 13 miles', time: '25–35 min' },
-  fll: { miles: 'about 25 miles', time: '35–50 min' },
+  sangeet: { miles: '8.5 mi', time: '30–40 min' },
+  garden: { miles: '4 mi', time: '10–15 min' },
+  mia: { miles: '13 mi', time: '25–35 min' },
+  fll: { miles: '25 mi', time: '35–50 min' },
 } as const
 
-// ── Colours ──────────────────────────────────────────────────────────────────
-// The site's olive and gold, with the water a shade deeper than the page.
+// ── Looks ────────────────────────────────────────────────────────────────────
+// Two palettes, both from the site's olive and gold. "olive" sits into the
+// Travel section like the cards around it; "ivory" reads as a printed insert,
+// like the invitation. MAP_LOOK picks one.
 
-const WATER = '#2E3B1C'
-const LAND = '#5C6F3D'
-const HALO = 'rgba(30, 38, 18, 0.9)'
-const GOLD = '#D4B84A'
+type Look = {
+  water: string; waves: string; wavesOpacity: number
+  land: string; coast: string; coastOpacity: number
+  road: string; roadOpacity: number
+  halo: string; route: string; routeUnder: string
+  text: string; soft: string; accent: string
+  tagBg: string; tagText: string
+  hotelFill: string; hotelRing: string; hotelIcon: string
+  frame: string
+}
+
+const LOOKS = {
+  olive: {
+    water: '#2E3B1C', waves: '#FDFCF8', wavesOpacity: 0.05,
+    land: '#5C6F3D', coast: '#D4B84A', coastOpacity: 0.4,
+    road: '#FDFCF8', roadOpacity: 0.14,
+    halo: 'rgba(30, 38, 18, 0.9)', route: '#D4B84A', routeUnder: 'rgba(30, 38, 18, 0.9)',
+    text: '#FDFCF8', soft: 'rgba(253, 252, 248, 0.62)', accent: '#D4B84A',
+    tagBg: '#1C1C1A', tagText: 'rgba(253, 252, 248, 0.85)',
+    hotelFill: '#FDFCF8', hotelRing: '#B8972A', hotelIcon: '#4A5C2F',
+    frame: 'border-gold/30',
+  },
+  ivory: {
+    water: '#D3DCBE', waves: '#4A5C2F', wavesOpacity: 0.08,
+    land: '#FBF8EF', coast: '#B8972A', coastOpacity: 0.6,
+    road: '#6B7D4A', roadOpacity: 0.2,
+    halo: 'rgba(246, 244, 233, 0.92)', route: '#A8861F', routeUnder: 'rgba(253, 252, 248, 0.95)',
+    text: '#2F3B1C', soft: 'rgba(47, 59, 28, 0.62)', accent: '#8C7220',
+    tagBg: '#FDFCF8', tagText: '#2F3B1C',
+    hotelFill: '#4A5C2F', hotelRing: '#FDFCF8', hotelIcon: '#FDFCF8',
+    frame: 'border-gold/60',
+  },
+} as const satisfies Record<string, Look>
+
+export const MAP_LOOK: keyof typeof LOOKS = 'olive'
+const L: Look = LOOKS[MAP_LOOK]
 
 const haloText = {
-  stroke: HALO,
+  stroke: L.halo,
   strokeWidth: 3.5,
   strokeLinejoin: 'round',
   paintOrder: 'stroke',
@@ -201,7 +233,7 @@ function PlaceLabel({ at, dx = 0, dy = 0, children, anchor = 'start', size = 9.5
   return (
     <text
       x={r1(x + dx)} y={r1(y + dy)} textAnchor={anchor}
-      className="font-sans uppercase" fontSize={size} letterSpacing="0.12em" fill="rgba(253,252,248,0.62)"
+      className="font-sans uppercase" fontSize={size} letterSpacing="0.12em" fill={L.soft}
       {...haloText}
     >
       {children}
@@ -214,17 +246,17 @@ function RouteTag({ at, dx = 0, dy = 0, lines }: { at: LatLon; dx?: number; dy?:
   const [x0, y0] = xy(at)
   const x = x0 + dx
   const y = y0 + dy
-  const w = 86
+  const w = 76
   return (
-    <g>
-      <rect x={r1(x - w / 2)} y={r1(y - 15)} width={w} height={30} rx={8} fill="#1C1C1A" fillOpacity={0.88} stroke={GOLD} strokeOpacity={0.7} strokeWidth={1} />
-      <text x={r1(x)} y={r1(y - 2.5)} textAnchor="middle" className="font-sans" fontSize={11} fontWeight={600} fill={GOLD}>{lines[0]}</text>
-      <text x={r1(x)} y={r1(y + 9.5)} textAnchor="middle" className="font-sans" fontSize={9.5} fill="rgba(253,252,248,0.8)">{lines[1]}</text>
+    <g filter="url(#wm-shadow-soft)">
+      <rect x={r1(x - w / 2)} y={r1(y - 15)} width={w} height={30} rx={15} fill={L.tagBg} fillOpacity={0.92} stroke={L.route} strokeOpacity={0.8} strokeWidth={1} />
+      <text x={r1(x)} y={r1(y - 2.5)} textAnchor="middle" className="font-sans" fontSize={11} fontWeight={600} fill={L.accent}>{lines[0]}</text>
+      <text x={r1(x)} y={r1(y + 9.5)} textAnchor="middle" className="font-sans" fontSize={9.5} fill={L.tagText}>{lines[1]}</text>
     </g>
   )
 }
 
-/** Gold disc with an event icon, ringed in ivory so it lifts off the map. */
+/** Gold capsule with the event icons, ringed in ivory so it lifts off the map. */
 function EventPin({ at, children, width = 32 }: { at: LatLon; children: React.ReactNode; width?: number }) {
   const [x, y] = xy(at)
   const h = 32
@@ -236,239 +268,251 @@ function EventPin({ at, children, width = 32 }: { at: LatLon; children: React.Re
   )
 }
 
-export default function WeekendMap() {
+function MapArt() {
   const [hx, hy] = xy(HOTEL_AT)
   const [mx, my] = xy(MONASTERY_AT)
   const [gx, gy] = xy(GARDEN_AT)
   const mile = 1.609 * PX_PER_KM
+  const at = (p: LatLon) => xy(p).map(r1) as [number, number]
+  const [bayX, bayY] = at([25.835, -80.1625])
+  const [oceanX, oceanY] = at([25.872, -80.093])
 
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="block w-full h-auto" role="img" aria-labelledby="wm-title wm-desc">
+      <title id="wm-title">Map of the wedding weekend</title>
+      <desc id="wm-desc">
+        {`The ${HOTEL.name} is on the beach in Miami Beach. The Sangeet, at the ${VENUES.monastery.name}, is ${DRIVES.sangeet.miles} north across Biscayne Bay. The ceremony and reception, at the ${VENUES.garden.name}, are ${DRIVES.garden.miles} south in Miami Beach.`}
+      </desc>
+      <defs>
+        <pattern id="wm-waves" width="14" height="9" patternUnits="userSpaceOnUse">
+          <path d="M0 6 Q3.5 3.5 7 6 T14 6" fill="none" stroke={L.waves} strokeOpacity={L.wavesOpacity} strokeWidth={0.8} />
+        </pattern>
+        <filter id="wm-shadow" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="0" dy="1.5" stdDeviation="2" floodColor="#000" floodOpacity="0.4" />
+        </filter>
+        <filter id="wm-shadow-soft" x="-20%" y="-40%" width="140%" height="180%">
+          <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#000" floodOpacity="0.2" />
+        </filter>
+      </defs>
+
+      {/* Water */}
+      <rect width={W} height={H} fill={L.water} />
+      <rect width={W} height={H} fill="url(#wm-waves)" />
+
+      {/* Land, with a fine gilded coastline */}
+      <g fill={L.land} stroke={L.coast} strokeOpacity={L.coastOpacity} strokeWidth={0.9} strokeLinejoin="round">
+        <path d={smooth(MAINLAND, true)} />
+        <path d={smooth(MIAMI_BEACH, true)} />
+        <path d={smooth(SUNNY_ISLES, true)} />
+        <path d={smooth(NORMANDY, true)} />
+        {ISLETS.map((i, k) => (
+          <ellipse key={k} cx={i.cx} cy={i.cy} rx={i.rx} ry={i.ry} transform={i.tilt ? `rotate(${i.tilt} ${i.cx} ${i.cy})` : undefined} />
+        ))}
+      </g>
+
+      {/* Roads */}
+      <g fill="none" stroke={L.road} strokeOpacity={L.roadOpacity} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round">
+        {ROADS.map((r, k) => <path key={k} d={smooth(r)} />)}
+      </g>
+
+      {/* Title, in the open water top right */}
+      <text x={W - 16} y={34} textAnchor="end" className="font-script" fontSize={27} fill={L.accent}>Our Wedding</text>
+      <text x={W - 16} y={62} textAnchor="end" className="font-script" fontSize={27} fill={L.accent}>Weekend</text>
+      <text x={W - 16} y={80} textAnchor="end" className="font-sans" fontSize={8.5} letterSpacing="0.2em" fill={L.soft}>FEB 17–18, 2027</text>
+
+      {/* Water and area names */}
+      <text x={bayX} y={bayY} textAnchor="middle" className="font-display" fontSize={19} letterSpacing="0.06em" fill={L.soft} {...haloText}>
+        Biscayne Bay
+      </text>
+      <text x={oceanX} y={oceanY} textAnchor="middle" className="font-display" fontSize={19} letterSpacing="0.06em" fill={L.soft} {...haloText}>
+        <tspan x={oceanX}>Atlantic</tspan>
+        <tspan x={oceanX} dy={21}>Ocean</tspan>
+      </text>
+
+      <PlaceLabel at={[25.9120, -80.1180]} dx={4}>Sunny Isles</PlaceLabel>
+      <PlaceLabel at={[25.8925, -80.1180]} dx={4}>Bal Harbour</PlaceLabel>
+      <PlaceLabel at={[25.8290, -80.1180]} dx={4} size={11}>Miami Beach</PlaceLabel>
+      <PlaceLabel at={[25.7795, -80.1265]} dx={4}>South Beach</PlaceLabel>
+      <PlaceLabel at={[25.8555, -80.1585]} anchor="middle" size={8.5}>North Bay Village</PlaceLabel>
+      <text x={at([25.7795, -80.1990])[0]} y={at([25.7795, -80.1990])[1]} className="font-display" fontSize={20} letterSpacing="0.08em" fill={L.text} fillOpacity={0.75} {...haloText}>
+        Miami
+      </text>
+
+      {/* Drives from the hotel: an underlay keeps the dots crisp where they
+          cross roads and coast. */}
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d={smooth(ROUTE_TO_SANGEET)} stroke={L.routeUnder} strokeWidth={5.5} />
+        <path d={smooth(ROUTE_TO_GARDEN)} stroke={L.routeUnder} strokeWidth={5.5} />
+        <path d={smooth(ROUTE_TO_SANGEET)} stroke={L.route} strokeWidth={2.6} strokeDasharray="1 6" />
+        <path d={smooth(ROUTE_TO_GARDEN)} stroke={L.route} strokeWidth={2.6} strokeDasharray="1 6" />
+      </g>
+
+      <RouteTag at={[25.8975, -80.1460]} dy={-4} lines={[DRIVES.sangeet.miles, DRIVES.sangeet.time]} />
+      <RouteTag at={[25.8120, -80.1115]} dx={22} lines={[DRIVES.garden.miles, DRIVES.garden.time]} />
+
+      {/* Airports, both off the edge of the map */}
+      <g className="font-sans" fill={L.text} fillOpacity={0.85}>
+        <g transform={`translate(10 ${at([25.8135, 0])[1]})`}>
+          <path d="M0 0 L8 -5 L8 5 Z" fill={L.accent} />
+          <text x={13} y={-2} fontSize={11} fontWeight={600} fill={L.accent} {...haloText}>MIA</text>
+          <text x={13} y={10} fontSize={9.5} {...haloText}>{`${DRIVES.mia.miles} · ${DRIVES.mia.time}`}</text>
+        </g>
+        <g transform={`translate(${at([0, -80.1880])[0]} 10)`}>
+          <path d="M0 0 L-5 8 L5 8 Z" fill={L.accent} />
+          <text x={10} y={8} fontSize={11} fontWeight={600} fill={L.accent} {...haloText}>FLL</text>
+          <text x={10} y={20} fontSize={9.5} {...haloText}>{`${DRIVES.fll.miles} · ${DRIVES.fll.time}`}</text>
+        </g>
+      </g>
+
+      {/* Compass and scale */}
+      <g transform={`translate(${W - 26} ${H - 62})`} className="font-display">
+        <circle r={12} fill="none" stroke={L.accent} strokeOpacity={0.5} strokeWidth={0.8} />
+        <path d="M0 -10 L3.2 0 L0 -2 L-3.2 0 Z" fill={L.accent} />
+        <path d="M0 10 L3.2 0 L0 2 L-3.2 0 Z" fill={L.accent} fillOpacity={0.35} />
+        <text y={-16} textAnchor="middle" fontSize={11} fill={L.accent}>N</text>
+      </g>
+      <g transform={`translate(${r1(W - 20 - mile)} ${H - 16})`} className="font-sans">
+        <path d={`M0 -4 V0 H${r1(mile)} V-4`} fill="none" stroke={L.soft} strokeWidth={1.1} />
+        <text x={r1(mile / 2)} y={-7} textAnchor="middle" fontSize={9} letterSpacing="0.1em" fill={L.soft}>1 MILE</text>
+      </g>
+
+      {/* Pins */}
+      <EventPin at={MONASTERY_AT}>
+        <g transform="translate(-9 -9)"><SangeetIcon size={18} className="text-charcoal" /></g>
+      </EventPin>
+      <EventPin at={GARDEN_AT} width={50}>
+        <g transform="translate(-20 -9)"><DiyaIcon size={18} className="text-charcoal" /></g>
+        <g transform="translate(2 -9)"><CheersIcon size={18} className="text-charcoal" /></g>
+      </EventPin>
+      <g transform={`translate(${r1(hx)} ${r1(hy)})`}>
+        <circle r={17} fill={L.hotelFill} stroke={L.hotelRing} strokeWidth={2.5} filter="url(#wm-shadow)" />
+        <BedDouble x={-9} y={-9} width={18} height={18} strokeWidth={2} color={L.hotelIcon} />
+      </g>
+
+      {/* Pin labels */}
+      <g className="font-sans">
+        <text x={r1(mx - 22)} y={r1(my - 4)} textAnchor="end" className="font-display" fontSize={20} fill={L.text} {...haloText}>Sangeet</text>
+        <text x={r1(mx - 22)} y={r1(my + 11)} textAnchor="end" fontSize={9.5} fontWeight={500} letterSpacing="0.08em" fill={L.accent} {...haloText}>WED · 6 PM</text>
+        <text x={r1(mx - 22)} y={r1(my + 24)} textAnchor="end" fontSize={9.5} fill={L.soft} {...haloText}>{VENUES.monastery.name}</text>
+
+        <text x={r1(gx - 32)} y={r1(gy - 4)} textAnchor="end" className="font-display" fontSize={19} fill={L.text} {...haloText}>Ceremony &amp;</text>
+        <text x={r1(gx - 32)} y={r1(gy + 16)} textAnchor="end" className="font-display" fontSize={19} fill={L.text} {...haloText}>Reception</text>
+        <text x={r1(gx - 32)} y={r1(gy + 31)} textAnchor="end" fontSize={9.5} fontWeight={500} letterSpacing="0.08em" fill={L.accent} {...haloText}>THU · 8 AM &amp; 6 PM</text>
+        <text x={r1(gx - 32)} y={r1(gy + 44)} textAnchor="end" fontSize={9.5} fill={L.soft} {...haloText}>Botanical Garden</text>
+
+        <text x={r1(hx + 24)} y={r1(hy - 3)} fontSize={13} fontWeight={600} fill={L.text} {...haloText}>Hilton Cabana</text>
+        <text x={r1(hx + 24)} y={r1(hy + 11)} fontSize={9.5} fontWeight={500} letterSpacing="0.08em" fill={L.accent} {...haloText}>OUR HOTEL</text>
+      </g>
+    </svg>
+  )
+}
+
+export default function WeekendMap() {
   return (
     <div>
       <h3 className="font-display text-2xl text-ivory mb-1">The Weekend at a Glance</h3>
-      <div className="gold-divider w-12 mb-5" />
-
-      <div className="grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
-        {/* Full-bleed on phones: every pixel of width goes to legibility. */}
-        <figure className="-mx-6 sm:mx-0 sm:rounded-2xl overflow-hidden border-y sm:border border-gold/30 shadow-xl">
-          <svg viewBox={`0 0 ${W} ${H}`} className="block w-full h-auto" role="img" aria-labelledby="wm-title wm-desc">
-            <title id="wm-title">Map of the wedding weekend</title>
-            <desc id="wm-desc">
-              {`The ${HOTEL.name} sits on the beach in Miami Beach. The Sangeet, at the ${VENUES.monastery.name}, is ${DRIVES.sangeet.miles} north across Biscayne Bay. The ceremony and reception, at the ${VENUES.garden.name}, are ${DRIVES.ceremony.miles} south in Miami Beach.`}
-            </desc>
-            <defs>
-              <pattern id="wm-waves" width="14" height="9" patternUnits="userSpaceOnUse">
-                <path d="M0 6 Q3.5 3.5 7 6 T14 6" fill="none" stroke="#FDFCF8" strokeOpacity={0.05} strokeWidth={0.8} />
-              </pattern>
-              <filter id="wm-shadow" x="-50%" y="-50%" width="200%" height="200%">
-                <feDropShadow dx="0" dy="1.5" stdDeviation="2" floodColor="#000" floodOpacity="0.45" />
-              </filter>
-            </defs>
-
-            {/* Water */}
-            <rect width={W} height={H} fill={WATER} />
-            <rect width={W} height={H} fill="url(#wm-waves)" />
-
-            {/* Land, with a fine gilded coastline */}
-            <g fill={LAND} stroke={GOLD} strokeOpacity={0.4} strokeWidth={0.9} strokeLinejoin="round">
-              <path d={smooth(MAINLAND, true)} />
-              <path d={smooth(MIAMI_BEACH, true)} />
-              <path d={smooth(SUNNY_ISLES, true)} />
-              <path d={smooth(NORMANDY, true)} />
-              {ISLETS.map((i, k) => (
-                <ellipse key={k} cx={i.cx} cy={i.cy} rx={i.rx} ry={i.ry} transform={i.tilt ? `rotate(${i.tilt} ${i.cx} ${i.cy})` : undefined} />
-              ))}
-            </g>
-
-            {/* Roads */}
-            <g fill="none" stroke="#FDFCF8" strokeOpacity={0.16} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round">
-              {ROADS.map((r, k) => <path key={k} d={smooth(r)} />)}
-            </g>
-
-            {/* Water and area names */}
-            <text
-              x={r1(xy([25.835, -80.1625])[0])} y={r1(xy([25.835, -80.1625])[1])} textAnchor="middle"
-              className="font-display" fontSize={19} letterSpacing="0.06em" fill="rgba(253,252,248,0.55)" {...haloText}
-            >
-              Biscayne Bay
-            </text>
-            <text
-              x={r1(xy([25.866, -80.093])[0])} y={r1(xy([25.866, -80.093])[1])} textAnchor="middle"
-              className="font-display" fontSize={19} letterSpacing="0.06em" fill="rgba(253,252,248,0.55)" {...haloText}
-            >
-              <tspan x={r1(xy([25.866, -80.093])[0])}>Atlantic</tspan>
-              <tspan x={r1(xy([25.866, -80.093])[0])} dy={21}>Ocean</tspan>
-            </text>
-
-            <PlaceLabel at={[25.9230, -80.1180]} dx={4}>Sunny Isles</PlaceLabel>
-            <PlaceLabel at={[25.8925, -80.1180]} dx={4}>Bal Harbour</PlaceLabel>
-            <PlaceLabel at={[25.8760, -80.1180]} dx={4}>Surfside</PlaceLabel>
-            <PlaceLabel at={[25.8290, -80.1180]} dx={4} size={11}>Miami Beach</PlaceLabel>
-            <PlaceLabel at={[25.7795, -80.1265]} dx={4}>South Beach</PlaceLabel>
-            <PlaceLabel at={[25.8555, -80.1585]} anchor="middle" size={8.5}>North Bay Village</PlaceLabel>
-            <PlaceLabel at={[25.8700, -80.1880]} anchor="middle" size={9}>Miami Shores</PlaceLabel>
-            <text
-              x={r1(xy([25.7795, -80.1990])[0])} y={r1(xy([25.7795, -80.1990])[1])}
-              className="font-display" fontSize={20} letterSpacing="0.08em" fill="rgba(253,252,248,0.7)" {...haloText}
-            >
-              Miami
-            </text>
-
-            {/* Drives from the hotel: a dark underlay keeps the dashes crisp
-                where they cross roads and coast. */}
-            <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-              <path d={smooth(ROUTE_TO_SANGEET)} stroke={HALO} strokeWidth={5.5} />
-              <path d={smooth(ROUTE_TO_GARDEN)} stroke={HALO} strokeWidth={5.5} />
-              <path d={smooth(ROUTE_TO_SANGEET)} stroke={GOLD} strokeWidth={2.6} strokeDasharray="1 6" />
-              <path d={smooth(ROUTE_TO_GARDEN)} stroke={GOLD} strokeWidth={2.6} strokeDasharray="1 6" />
-            </g>
-
-            <RouteTag at={[25.8975, -80.1460]} dy={-4} lines={['8.5 mi', '30–40 min']} />
-            <RouteTag at={[25.8120, -80.1115]} dx={24} lines={['4 mi', '15–25 min']} />
-
-            {/* Airports, both off the edge of the map */}
-            <g className="font-sans" fill="rgba(253,252,248,0.85)">
-              <g transform={`translate(10 ${r1(xy([25.8135, 0])[1])})`}>
-                <path d="M0 0 L8 -5 L8 5 Z" fill={GOLD} />
-                <text x={13} y={-2} fontSize={11} fontWeight={600} fill={GOLD} {...haloText}>MIA</text>
-                <text x={13} y={10} fontSize={9.5} {...haloText}>13 mi · 25–35 min</text>
-              </g>
-              <g transform={`translate(${r1(xy([0, -80.1460])[0])} 10)`}>
-                <path d="M0 0 L-5 8 L5 8 Z" fill={GOLD} />
-                <text x={10} y={8} fontSize={11} fontWeight={600} fill={GOLD} {...haloText}>FLL</text>
-                <text x={10} y={20} fontSize={9.5} {...haloText}>25 mi · 35–50 min</text>
-              </g>
-            </g>
-
-            {/* Compass and scale */}
-            <g transform={`translate(${W - 26} 92)`} className="font-display">
-              <circle r={12} fill="none" stroke={GOLD} strokeOpacity={0.45} strokeWidth={0.8} />
-              <path d="M0 -10 L3.2 0 L0 -2 L-3.2 0 Z" fill={GOLD} />
-              <path d="M0 10 L3.2 0 L0 2 L-3.2 0 Z" fill={GOLD} fillOpacity={0.35} />
-              <text y={-16} textAnchor="middle" fontSize={11} fill={GOLD}>N</text>
-            </g>
-            <g transform={`translate(${r1(W - 20 - mile)} ${H - 18})`} className="font-sans">
-              <path d={`M0 -4 V0 H${r1(mile)} V-4`} fill="none" stroke="rgba(253,252,248,0.6)" strokeWidth={1.1} />
-              <text x={r1(mile / 2)} y={-7} textAnchor="middle" fontSize={9} letterSpacing="0.1em" fill="rgba(253,252,248,0.6)">1 MILE</text>
-            </g>
-
-            {/* Pins */}
-            <EventPin at={MONASTERY_AT}>
-              <g transform="translate(-9 -9)"><SangeetIcon size={18} className="text-charcoal" /></g>
-            </EventPin>
-            <EventPin at={GARDEN_AT} width={50}>
-              <g transform="translate(-20 -9)"><DiyaIcon size={18} className="text-charcoal" /></g>
-              <g transform="translate(2 -9)"><CheersIcon size={18} className="text-charcoal" /></g>
-            </EventPin>
-            <g transform={`translate(${r1(hx)} ${r1(hy)})`}>
-              <circle r={17} fill="#FDFCF8" stroke="#B8972A" strokeWidth={2.5} filter="url(#wm-shadow)" />
-              <BedDouble x={-9} y={-9} width={18} height={18} strokeWidth={2} className="text-olive-dark" />
-            </g>
-
-            {/* Pin labels */}
-            <g className="font-sans">
-              <text x={r1(mx - 22)} y={r1(my - 4)} textAnchor="end" className="font-display" fontSize={20} fill="#FDFCF8" {...haloText}>Sangeet</text>
-              <text x={r1(mx - 22)} y={r1(my + 11)} textAnchor="end" fontSize={9.5} letterSpacing="0.08em" fill={GOLD} {...haloText}>WED, FEB 17 · 6 PM</text>
-              <text x={r1(mx - 22)} y={r1(my + 24)} textAnchor="end" fontSize={9.5} fill="rgba(253,252,248,0.75)" {...haloText}>{VENUES.monastery.name}</text>
-
-              <text x={r1(gx - 32)} y={r1(gy - 4)} textAnchor="end" className="font-display" fontSize={19} fill="#FDFCF8" {...haloText}>Ceremony &amp;</text>
-              <text x={r1(gx - 32)} y={r1(gy + 16)} textAnchor="end" className="font-display" fontSize={19} fill="#FDFCF8" {...haloText}>Reception</text>
-              <text x={r1(gx - 32)} y={r1(gy + 31)} textAnchor="end" fontSize={9.5} letterSpacing="0.08em" fill={GOLD} {...haloText}>THU, FEB 18 · 8 AM &amp; 6 PM</text>
-              <text x={r1(gx - 32)} y={r1(gy + 44)} textAnchor="end" fontSize={9.5} fill="rgba(253,252,248,0.75)" {...haloText}>Botanical Garden</text>
-
-              <text x={r1(hx + 24)} y={r1(hy - 3)} fontSize={13} fontWeight={600} fill="#FDFCF8" {...haloText}>Hilton Cabana</text>
-              <text x={r1(hx + 24)} y={r1(hy + 11)} fontSize={9.5} letterSpacing="0.08em" fill={GOLD} {...haloText}>OUR HOTEL BLOCK</text>
-            </g>
-          </svg>
-        </figure>
-
-        <Legend />
+      <div className="gold-divider w-12 mb-6" />
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] gap-10 lg:gap-14 items-start">
+      <Itinerary />
+      {/* Full-bleed on phones: every pixel of width goes to legibility. */}
+      <figure className={`-mx-6 sm:mx-0 sm:rounded-2xl overflow-hidden border-y sm:border ${L.frame} shadow-xl order-first lg:order-last`}>
+        <MapArt />
+      </figure>
       </div>
     </div>
   )
 }
 
-/** The key beside the map: what happens where, and how long the drive is from
- *  the hotel at the time a guest would actually be leaving. */
-function Legend() {
-  const stops = [
+/**
+ * The weekend in the order a guest lives it: arrive, check in, then each event
+ * with the drive from the hotel. Reads top to bottom as a timeline, so the
+ * map beside it is the picture and this is the plan.
+ */
+function Itinerary() {
+  type Stop = { icon: React.ReactNode; light?: boolean; time: string; title: string; place: string; map: string; drive?: string }
+  const days: { day: string; stops: Stop[] }[] = [
     {
-      key: 'hotel',
-      icon: <BedDouble size={18} strokeWidth={2} />,
-      light: true,
-      label: 'Our hotel block',
-      name: HOTEL.name,
-      address: HOTEL.address,
-      map: HOTEL.mapUrl,
-      drives: [] as { when: string; text: string }[],
+      day: 'Where you’ll stay',
+      stops: [{
+        icon: <BedDouble size={18} strokeWidth={2} />, light: true,
+        time: 'Our hotel block', title: 'Hilton Cabana', place: HOTEL.name, map: HOTEL.mapUrl,
+      }],
     },
     {
-      key: 'sangeet',
-      icon: <SangeetIcon size={18} />,
-      label: 'Wed, Feb 17 · Sangeet · 6 PM',
-      name: VENUES.monastery.name,
-      address: `${VENUES.monastery.street}, ${VENUES.monastery.city}`,
-      map: venueMapUrl('monastery'),
-      drives: [{ when: `Leaving ${DRIVES.sangeet.leave}`, text: `${DRIVES.sangeet.time}, ${DRIVES.sangeet.miles}` }],
+      day: 'Wednesday, Feb 17',
+      stops: [{
+        icon: <SangeetIcon size={18} />,
+        time: '6 PM', title: 'Sangeet', place: VENUES.monastery.name, map: venueMapUrl('monastery'),
+        drive: `${DRIVES.sangeet.time} from the hotel at that hour · ${DRIVES.sangeet.miles}`,
+      }],
     },
     {
-      key: 'garden',
-      icon: <span className="flex -space-x-0.5"><DiyaIcon size={16} /><CheersIcon size={16} /></span>,
-      label: 'Thu, Feb 18 · Ceremony 8 AM · Reception 6 PM',
-      name: VENUES.garden.name,
-      address: `${VENUES.garden.street}, ${VENUES.garden.city}`,
-      map: venueMapUrl('garden'),
-      drives: [
-        { when: `Ceremony, leaving ${DRIVES.ceremony.leave}`, text: `${DRIVES.ceremony.time}, ${DRIVES.ceremony.miles}` },
-        { when: `Reception, leaving ${DRIVES.reception.leave}`, text: `${DRIVES.reception.time}` },
+      day: 'Thursday, Feb 18',
+      stops: [
+        {
+          icon: <DiyaIcon size={18} />,
+          time: '8 AM', title: 'Ceremony', place: VENUES.garden.name, map: venueMapUrl('garden'),
+          drive: `${DRIVES.garden.time} from the hotel · ${DRIVES.garden.miles}`,
+        },
+        {
+          icon: <CheersIcon size={18} />,
+          time: '6 PM', title: 'Reception', place: `Back at the ${VENUES.garden.name}`, map: venueMapUrl('garden'),
+          drive: `${DRIVES.garden.time} from the hotel`,
+        },
       ],
     },
   ]
 
   return (
-    <div className="space-y-5">
-      {stops.map(s => (
-        <div key={s.key} className="flex items-start gap-3.5">
-          <span
-            className={`mt-0.5 shrink-0 w-10 h-10 rounded-full flex items-center justify-center border-2 ${
-              s.light ? 'bg-ivory border-gold text-olive-dark' : 'bg-gold border-ivory text-charcoal'
-            }`}
-            aria-hidden="true"
-          >
-            {s.icon}
-          </span>
-          <div className="min-w-0">
-            <p className="text-[10px] uppercase tracking-wider text-gold/80 mb-0.5">{s.label}</p>
-            <p className="text-ivory font-medium leading-snug">{s.name}</p>
-            <p className="text-ivory/55 text-sm">{s.address}</p>
-            {s.drives.length > 0 && (
-              <ul className="mt-1.5 space-y-0.5">
-                {s.drives.map(d => (
-                  <li key={d.when} className="text-sm text-ivory/80">
-                    <span className="text-ivory/50">{d.when}:</span> <span className="font-medium text-gold-light">{d.text}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <a href={s.map} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-ivory/50 hover:text-gold transition-colors mt-1">
-              <MapPin size={11} className="shrink-0" />Open in Maps
-            </a>
-          </div>
-        </div>
-      ))}
+    <div>
+      <ol className="relative">
+        {/* The thread that ties the weekend together */}
+        <span className="absolute left-5 top-3 bottom-3 w-px bg-gradient-to-b from-gold/60 via-gold/30 to-gold/10" aria-hidden="true" />
+        {days.map(d => (
+          <li key={d.day} className="relative mb-7 last:mb-0">
+            <p className="pl-14 text-[10px] uppercase tracking-widest text-gold mb-3">{d.day}</p>
+            <ul className="space-y-5">
+              {d.stops.map(s => (
+                <li key={s.title} className="flex items-start gap-4">
+                  <span
+                    className={`relative z-10 shrink-0 w-10 h-10 rounded-full flex items-center justify-center border-2 ${
+                      s.light ? 'bg-olive-dark border-gold text-gold' : 'bg-gold border-ivory text-charcoal'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {s.icon}
+                  </span>
+                  <div className="min-w-0 pt-0.5">
+                    <p className="text-ivory leading-snug">
+                      <span className="font-display text-xl">{s.title}</span>
+                      <span className="text-sm text-gold-light font-medium"> · {s.time}</span>
+                    </p>
+                    <p className="text-ivory/60 text-sm">{s.place}</p>
+                    {s.drive && <p className="text-sm text-ivory/85 mt-1">{s.drive}</p>}
+                    <a href={s.map} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-ivory/50 hover:text-gold transition-colors mt-1">
+                      <MapPin size={11} className="shrink-0" />Open in Maps
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
 
-      <div className="flex items-start gap-3.5 pt-1">
-        <span className="mt-0.5 shrink-0 w-10 h-10 rounded-full flex items-center justify-center border border-gold/40 text-gold" aria-hidden="true">
+      <div className="mt-8 flex items-start gap-4">
+        <span className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center border border-gold/40 text-gold" aria-hidden="true">
           <Plane size={17} strokeWidth={2} />
         </span>
-        <div className="min-w-0 text-sm text-ivory/70 leading-relaxed">
-          <p><span className="font-sans font-semibold tracking-wide text-gold">MIA</span> to the hotel: {DRIVES.mia.time}, {DRIVES.mia.miles}</p>
-          <p><span className="font-sans font-semibold tracking-wide text-gold">FLL</span> to the hotel: {DRIVES.fll.time}, {DRIVES.fll.miles}</p>
+        <div className="min-w-0 text-sm text-ivory/70 leading-relaxed pt-0.5">
+          <p><span className="font-sans font-semibold tracking-wide text-gold">MIA</span> to the hotel: {DRIVES.mia.time} · {DRIVES.mia.miles}</p>
+          <p><span className="font-sans font-semibold tracking-wide text-gold">FLL</span> to the hotel: {DRIVES.fll.time} · {DRIVES.fll.miles}</p>
         </div>
       </div>
 
-      <p className="text-xs text-ivory/40 leading-relaxed">
-        Drive times are our estimates from the hotel for when you&apos;d be leaving, with normal
-        traffic for that hour. Allow a few extra minutes to park, and check your maps app on the day.
+      <p className="mt-5 text-xs text-ivory/40 leading-relaxed">
+        Drive times are our estimates with normal traffic for when you&apos;d be leaving. Allow a few
+        extra minutes to park, and check your maps app on the day.
       </p>
     </div>
   )
