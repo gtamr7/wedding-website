@@ -1,4 +1,4 @@
-import { BedDouble, MapPin, Plane } from 'lucide-react'
+import { BedDouble, MapPin } from 'lucide-react'
 import { SangeetIcon, DiyaIcon, CheersIcon } from '@/components/icons/EventIcons'
 import { VENUES, HOTEL, venueMapUrl } from '@/lib/wedding'
 
@@ -424,20 +424,13 @@ export default function WeekendMap() {
 }
 
 /**
- * The weekend in the order a guest lives it: arrive, check in, then each event
- * with the drive from the hotel. Reads top to bottom as a timeline, so the
+ * The weekend in the order a guest lives it: each event with the drive from
+ * the hotel. Reads top to bottom as a timeline, so the
  * map beside it is the picture and this is the plan.
  */
 function Itinerary() {
-  type Stop = { icon: React.ReactNode; light?: boolean; time: string; title: string; place: string; map: string; drive?: string }
+  type Stop = { icon: React.ReactNode; time: string; title: string; place: string; map: string; drive?: string }
   const days: { day: string; stops: Stop[] }[] = [
-    {
-      day: 'Where you’ll stay',
-      stops: [{
-        icon: <BedDouble size={18} strokeWidth={2} />, light: true,
-        time: 'Our hotel block', title: 'Hilton Cabana', place: HOTEL.name, map: HOTEL.mapUrl,
-      }],
-    },
     {
       day: 'Wednesday, Feb 17',
       stops: [{
@@ -475,9 +468,7 @@ function Itinerary() {
               {d.stops.map(s => (
                 <li key={s.title} className="flex items-start gap-4">
                   <span
-                    className={`relative z-10 shrink-0 w-10 h-10 rounded-full flex items-center justify-center border-2 ${
-                      s.light ? 'bg-olive-dark border-gold text-gold' : 'bg-gold border-ivory text-charcoal'
-                    }`}
+                    className="relative z-10 shrink-0 w-10 h-10 rounded-full flex items-center justify-center border-2 bg-gold border-ivory text-charcoal"
                     aria-hidden="true"
                   >
                     {s.icon}
@@ -500,17 +491,7 @@ function Itinerary() {
         ))}
       </ol>
 
-      <div className="mt-8 flex items-start gap-4">
-        <span className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center border border-gold/40 text-gold" aria-hidden="true">
-          <Plane size={17} strokeWidth={2} />
-        </span>
-        <div className="min-w-0 text-sm text-ivory/70 leading-relaxed pt-0.5">
-          <p><span className="font-sans font-semibold tracking-wide text-gold">MIA</span> to the hotel: {DRIVES.mia.time} · {DRIVES.mia.miles}</p>
-          <p><span className="font-sans font-semibold tracking-wide text-gold">FLL</span> to the hotel: {DRIVES.fll.time} · {DRIVES.fll.miles}</p>
-        </div>
-      </div>
-
-      <p className="mt-5 text-xs text-ivory/40 leading-relaxed">
+      <p className="mt-7 text-xs text-ivory/40 leading-relaxed">
         Drive times are our estimates with normal traffic for when you&apos;d be leaving. Allow a few
         extra minutes to park, and check your maps app on the day.
       </p>

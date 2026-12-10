@@ -136,6 +136,88 @@ export default function Travel() {
           <div className="gold-divider w-24 mt-5 mx-auto" />
         </motion.div>
 
+        {/* The booking details come first: they are what guests act on, and
+            on a phone anything below the map is a long scroll away. */}
+        <div className="max-w-2xl mx-auto mb-16">
+          <FadeIn>
+            <div>
+              <h3 className="font-display text-2xl text-ivory mb-1">Where to Stay</h3>
+              <div className="gold-divider w-12 mb-5" />
+              <div className="rounded-xl border border-gold/30 bg-black/20 p-5 mb-5">
+                <p className="text-[10px] uppercase tracking-wider text-gold/80 mb-1">Our room block</p>
+                <p className="text-ivory font-medium">{HOTEL.name}</p>
+                <p className="text-ivory/60 text-sm mt-1">{HOTEL.address}</p>
+                <a
+                  href={HOTEL.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs text-ivory/50 hover:text-gold transition-colors mt-1"
+                >
+                  <MapPin size={11} className="shrink-0" />Open in Maps
+                </a>
+
+                <div className="grid grid-cols-2 gap-3 mt-4">
+                  {HOTEL.rates.map(r => (
+                    <div key={r.room} className="rounded-lg border border-gold/15 bg-black/15 p-3">
+                      <p className="font-sans text-xl font-semibold text-gold">{r.rate}<span className="text-xs font-normal text-ivory/50"> /night</span></p>
+                      <p className="text-xs text-ivory/70 mt-0.5">{r.room}</p>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-ivory/50 mt-2">Plus tax. Please book by {HOTEL.bookBy}.</p>
+
+                <h4 className="text-xs uppercase tracking-widest text-gold/80 mt-6 mb-3">How to book</h4>
+                <div className="space-y-3">
+                  <div className="rounded-lg border border-gold/25 bg-gold/8 p-3">
+                    <p className="text-sm text-ivory font-medium">Feb 17 and 18, up to 2 people</p>
+                    <a
+                      href={HOTEL.bookingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2.5 flex items-center justify-center gap-2 bg-gold text-charcoal py-3 rounded-xl font-medium text-sm tracking-wide hover:bg-gold-light transition-colors"
+                    >
+                      <ExternalLink size={15} strokeWidth={2.25} aria-hidden="true" />Book online
+                    </a>
+                  </div>
+                  <div className="rounded-xl border-2 border-gold bg-gold/15 p-4 shadow-[0_0_24px_-8px_rgba(184,151,42,0.6)]">
+                    <p className="flex items-center gap-2 text-base text-gold font-semibold">
+                      <Phone size={17} strokeWidth={2.5} aria-hidden="true" />Please call the hotel
+                    </p>
+                    <p className="text-sm text-ivory mt-1.5 leading-relaxed">
+                      If you&apos;re booking for <strong className="font-semibold">more than 2 people</strong> or
+                      for <strong className="font-semibold">dates other than Feb 17 and 18</strong>.
+                    </p>
+                    <a
+                      href={`tel:${HOTEL.phoneTel}`}
+                      className="mt-3 flex items-center justify-center gap-2 border border-gold text-gold py-3 rounded-xl font-medium text-sm tracking-wide hover:bg-gold hover:text-charcoal transition-colors"
+                    >
+                      <Phone size={15} strokeWidth={2.25} aria-hidden="true" />Call {HOTEL.phone}
+                    </a>
+                    <p className="text-xs text-ivory/70 mt-2 text-center">
+                      Give code <span className="font-sans font-semibold tracking-wider text-gold">{HOTEL.groupCode}</span>. Same number for any questions.
+                    </p>
+                  </div>
+                </div>
+
+                <h4 className="text-xs uppercase tracking-widest text-gold/80 mt-6 mb-3">Included with the block</h4>
+                <ul className="space-y-2">
+                  {HOTEL.perks.map(perk => (
+                    <li key={perk} className="flex items-start gap-2 text-sm text-ivory/70 leading-relaxed">
+                      <Check size={15} strokeWidth={2.5} className="text-gold/80 shrink-0 mt-[3px]" aria-hidden="true" />
+                      <span>{perk}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <p className="text-sm text-ivory/60 leading-relaxed">
+                Between the ceremony and the 6 PM reception on the 18th, head back to your
+                hotel to rest and get ready.
+              </p>
+            </div>
+          </FadeIn>
+        </div>
+
         <div className="mb-16">
           <FadeIn>
             <WeekendMap />
@@ -240,83 +322,6 @@ export default function Travel() {
               </div>
             </FadeIn>
 
-            <FadeIn delay={0.1}>
-              <div>
-                <h3 className="font-display text-2xl text-ivory mb-1">Where to Stay</h3>
-                <div className="gold-divider w-12 mb-5" />
-                <div className="rounded-xl border border-gold/30 bg-black/20 p-5 mb-5">
-                  <p className="text-[10px] uppercase tracking-wider text-gold/80 mb-1">Our room block</p>
-                  <p className="text-ivory font-medium">{HOTEL.name}</p>
-                  <p className="text-ivory/60 text-sm mt-1">{HOTEL.address}</p>
-                  <a
-                    href={HOTEL.mapUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-ivory/50 hover:text-gold transition-colors mt-1"
-                  >
-                    <MapPin size={11} className="shrink-0" />Open in Maps
-                  </a>
-
-                  <div className="grid grid-cols-2 gap-3 mt-4">
-                    {HOTEL.rates.map(r => (
-                      <div key={r.room} className="rounded-lg border border-gold/15 bg-black/15 p-3">
-                        <p className="font-sans text-xl font-semibold text-gold">{r.rate}<span className="text-xs font-normal text-ivory/50"> /night</span></p>
-                        <p className="text-xs text-ivory/70 mt-0.5">{r.room}</p>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="text-xs text-ivory/50 mt-2">Plus tax. Please book by {HOTEL.bookBy}.</p>
-
-                  <h4 className="text-xs uppercase tracking-widest text-gold/80 mt-6 mb-3">How to book</h4>
-                  <div className="space-y-3">
-                    <div className="rounded-lg border border-gold/25 bg-gold/8 p-3">
-                      <p className="text-sm text-ivory font-medium">Feb 17 and 18, up to 2 people</p>
-                      <a
-                        href={HOTEL.bookingUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2.5 flex items-center justify-center gap-2 bg-gold text-charcoal py-3 rounded-xl font-medium text-sm tracking-wide hover:bg-gold-light transition-colors"
-                      >
-                        <ExternalLink size={15} strokeWidth={2.25} aria-hidden="true" />Book online
-                      </a>
-                    </div>
-                    <div className="rounded-xl border-2 border-gold bg-gold/15 p-4 shadow-[0_0_24px_-8px_rgba(184,151,42,0.6)]">
-                      <p className="flex items-center gap-2 text-base text-gold font-semibold">
-                        <Phone size={17} strokeWidth={2.5} aria-hidden="true" />Please call the hotel
-                      </p>
-                      <p className="text-sm text-ivory mt-1.5 leading-relaxed">
-                        If you&apos;re booking for <strong className="font-semibold">more than 2 people</strong> or
-                        for <strong className="font-semibold">dates other than Feb 17 and 18</strong>.
-                      </p>
-                      <a
-                        href={`tel:${HOTEL.phoneTel}`}
-                        className="mt-3 flex items-center justify-center gap-2 border border-gold text-gold py-3 rounded-xl font-medium text-sm tracking-wide hover:bg-gold hover:text-charcoal transition-colors"
-                      >
-                        <Phone size={15} strokeWidth={2.25} aria-hidden="true" />Call {HOTEL.phone}
-                      </a>
-                      <p className="text-xs text-ivory/70 mt-2 text-center">
-                        Give code <span className="font-sans font-semibold tracking-wider text-gold">{HOTEL.groupCode}</span>. Same number for any questions.
-                      </p>
-                    </div>
-                  </div>
-
-                  <h4 className="text-xs uppercase tracking-widest text-gold/80 mt-6 mb-3">Included with the block</h4>
-                  <ul className="space-y-2">
-                    {HOTEL.perks.map(perk => (
-                      <li key={perk} className="flex items-start gap-2 text-sm text-ivory/70 leading-relaxed">
-                        <Check size={15} strokeWidth={2.5} className="text-gold/80 shrink-0 mt-[3px]" aria-hidden="true" />
-                        <span>{perk}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <p className="text-sm text-ivory/60 leading-relaxed">
-                  Between the ceremony and the 6 PM reception on the 18th, head back to your
-                  hotel to rest and get ready.
-                </p>
-              </div>
-            </FadeIn>
           </div>
         </div>
       </div>
