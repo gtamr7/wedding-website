@@ -4,6 +4,7 @@ import { useRef, useState, useEffect } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { Sun, MapPin, Check, ExternalLink, Phone } from 'lucide-react'
 import { VENUES, HOTEL, venueMapUrl, type VenueKey } from '@/lib/wedding'
+import WeekendMap from '@/components/WeekendMap'
 
 // Photographs of the two venues, chosen by the couple. Each is tagged with the
 // venue it belongs to and rendered beneath that venue's address rather than in
@@ -134,6 +135,12 @@ export default function Travel() {
           <h2 className="font-display text-5xl sm:text-6xl text-ivory">Travel & Stay</h2>
           <div className="gold-divider w-24 mt-5 mx-auto" />
         </motion.div>
+
+        <div className="mb-16">
+          <FadeIn>
+            <WeekendMap />
+          </FadeIn>
+        </div>
 
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
           {/* Left column */}
