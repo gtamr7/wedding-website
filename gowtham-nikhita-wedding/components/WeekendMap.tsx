@@ -216,7 +216,7 @@ const LOOKS = {
   },
 } as const satisfies Record<string, Look>
 
-export const MAP_LOOK: keyof typeof LOOKS = 'olive'
+export const MAP_LOOK: keyof typeof LOOKS = 'ivory'
 const L: Look = LOOKS[MAP_LOOK]
 
 const haloText = {
