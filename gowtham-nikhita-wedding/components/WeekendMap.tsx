@@ -242,6 +242,17 @@ function EventPin({ at, children, width = 34, fill = GOLD }: { at: LatLon; child
   )
 }
 
+/** A paper card for a pin's label, with a painted gold edge and a soft shadow. */
+function LabelCard({ x, y, w, h, children }: { x: number; y: number; w: number; h: number; children: React.ReactNode }) {
+  return (
+    <g transform={`translate(${r1(x)} ${r1(y)})`}>
+      <rect x={1} y={2.5} width={w} height={h} rx={9} fill={INK} opacity={0.2} filter="url(#wc-soft)" />
+      <rect width={w} height={h} rx={9} fill={PAPER} stroke={GOLD} strokeWidth={1.2} filter="url(#wc-rough)" />
+      {children}
+    </g>
+  )
+}
+
 /** A small painted palm. */
 function Palm({ at, dx = 0, dy = 0, s = 1, flip = false }: { at: LatLon; dx?: number; dy?: number; s?: number; flip?: boolean }) {
   const [x, y] = xy(at)
@@ -369,7 +380,6 @@ function MapArt() {
       <Sailboat at={[25.872, -80.1585]} />
 
       {/* Palms by each place */}
-      <Palm at={HOTEL_AT} dx={30} dy={36} s={0.8} flip />
       <Palm at={GARDEN_AT} dx={42} dy={16} s={0.85} />
       <Palm at={[25.8025, -80.1290]} dx={-4} dy={6} s={0.7} flip />
 
@@ -412,7 +422,7 @@ function MapArt() {
           <text x={13} y={-2} fontSize={11} fontWeight={600} fill={GOLD_DEEP} {...paperHalo}>MIA</text>
           <text x={13} y={10} fontSize={9.5} {...paperHalo}>{`${DRIVES.mia.miles} · ${DRIVES.mia.time}`}</text>
         </g>
-        <g transform={`translate(${at([0, -80.1880])[0]} 10)`}>
+        <g transform={`translate(${at([0, -80.1527])[0] - 8} 10)`}>
           <path d="M0 0 L-5 8 L5 8 Z" fill={GOLD} />
           <text x={10} y={8} fontSize={11} fontWeight={600} fill={GOLD_DEEP} {...paperHalo}>FLL</text>
           <text x={10} y={20} fontSize={9.5} {...paperHalo}>{`${DRIVES.fll.miles} · ${DRIVES.fll.time}`}</text>
@@ -442,19 +452,25 @@ function MapArt() {
         <BedDouble x={-9} y={-9} width={18} height={18} strokeWidth={2} color={PAPER} />
       </EventPin>
 
-      {/* Pin labels */}
+      {/* Pin labels, on paper cards so they read over any wash, even on a phone */}
       <g className="font-sans">
-        <text x={r1(mx - 22)} y={r1(my - 3)} textAnchor="end" className="font-display" fontSize={21} fill={INK} {...paperHalo}>Sangeet</text>
-        <text x={r1(mx - 22)} y={r1(my + 12)} textAnchor="end" fontSize={9.5} fontWeight={600} letterSpacing="0.08em" fill={GOLD_DEEP} {...paperHalo}>WED · 6 PM</text>
-        <text x={r1(mx - 22)} y={r1(my + 25)} textAnchor="end" fontSize={9.5} fill={OLIVE} {...paperHalo}>{VENUES.monastery.name}</text>
+        <LabelCard x={8} y={my - 33} w={mx - 30} h={66}>
+          <text x={11} y={23} fontSize={17} fontWeight={600} fill={INK}>Sangeet</text>
+          <text x={11} y={39} fontSize={10} fontWeight={600} letterSpacing="0.06em" fill={GOLD_DEEP}>WED · 6 PM</text>
+          <text x={11} y={55} fontSize={10} fill={OLIVE}>{VENUES.monastery.name}</text>
+        </LabelCard>
 
-        <text x={r1(gx - 33)} y={r1(gy - 4)} textAnchor="end" className="font-display" fontSize={20} fill={INK} {...paperHalo}>Ceremony &amp;</text>
-        <text x={r1(gx - 33)} y={r1(gy + 16)} textAnchor="end" className="font-display" fontSize={20} fill={INK} {...paperHalo}>Reception</text>
-        <text x={r1(gx - 33)} y={r1(gy + 31)} textAnchor="end" fontSize={9.5} fontWeight={600} letterSpacing="0.08em" fill={GOLD_DEEP} {...paperHalo}>THU · 8 AM &amp; 6 PM</text>
-        <text x={r1(gx - 33)} y={r1(gy + 44)} textAnchor="end" fontSize={9.5} fill={OLIVE} {...paperHalo}>Botanical Garden</text>
+        <LabelCard x={gx - 30 - 128} y={gy - 37} w={128} h={84}>
+          <text x={11} y={23} fontSize={17} fontWeight={600} fill={INK}>Ceremony &amp;</text>
+          <text x={11} y={42} fontSize={17} fontWeight={600} fill={INK}>Reception</text>
+          <text x={11} y={58} fontSize={10} fontWeight={600} letterSpacing="0.06em" fill={GOLD_DEEP}>THU · 8 AM &amp; 6 PM</text>
+          <text x={11} y={73} fontSize={10} fill={OLIVE}>Botanical Garden</text>
+        </LabelCard>
 
-        <text x={r1(hx + 24)} y={r1(hy - 3)} fontSize={13} fontWeight={600} fill={INK} {...paperHalo}>Hilton Cabana</text>
-        <text x={r1(hx + 24)} y={r1(hy + 11)} fontSize={9.5} fontWeight={600} letterSpacing="0.08em" fill={GOLD_DEEP} {...paperHalo}>OUR HOTEL</text>
+        <LabelCard x={hx + 23} y={hy - 23} w={116} h={46}>
+          <text x={11} y={20} fontSize={15} fontWeight={600} fill={INK}>Hilton Cabana</text>
+          <text x={11} y={36} fontSize={10} fontWeight={600} letterSpacing="0.08em" fill={GOLD_DEEP}>OUR HOTEL</text>
+        </LabelCard>
       </g>
 
       {/* Paper grain, over everything */}
