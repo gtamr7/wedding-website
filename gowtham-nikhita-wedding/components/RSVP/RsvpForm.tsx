@@ -372,14 +372,17 @@ export default function RsvpForm() {
   // false. Both exits from the already-rsvped screen need the saved answers
   // loaded first — the edit form to show them, and the success screen to know
   // which calendar links to offer.
-  const attendeesFromExisting = () =>
+  const attendeesFromExisting = (forEdit: boolean) =>
     attendees.map(a => {
       // By guest id first: an approved spelling fix renames the saved rows,
       // and a name match alone would miss a guest whose name has changed.
       const row =
         existingRows.find(r => a.guestListId && r.guest_list_id === a.guestListId) ??
         existingRows.find(r => r.guest_name.toLowerCase() === a.name.toLowerCase())
-      if (!row) return a
+      // Added to the party after it replied: nothing saved for them yet.
+      // Leave them unmarked on the calendar screen; the edit form gives them
+      // the usual blank start.
+      if (!row) return forEdit ? a : { ...a, attending: false }
       return {
         ...a,
         attending:  row.attending,
@@ -391,12 +394,12 @@ export default function RsvpForm() {
     })
 
   const confirmExisting = () => {
-    setAttendees(attendeesFromExisting())
+    setAttendees(attendeesFromExisting(false))
     setStep('success')
   }
 
   const enterEditMode = () => {
-    setAttendees(attendeesFromExisting())
+    setAttendees(attendeesFromExisting(true))
     const firstRow = existingRows[0]
     if (firstRow) {
       setEmail(firstRow.contact_email ?? '')
@@ -413,6 +416,11 @@ export default function RsvpForm() {
     if (!acc[r.guest_name]) acc[r.guest_name] = r
     return acc
   }, {})
+
+  // Party members with no saved row, e.g. added after the party replied
+  const unansweredGuests = party.filter(m =>
+    !existingRows.some(r =>
+      (m.id && r.guest_list_id === m.id) || r.guest_name.toLowerCase() === m.name.toLowerCase()))
 
   const partyFirstNames = attendees.map(a => a.firstName || a.name.split(' ')[0])
   // What the AnimatePresence below switches on: the envelope stands in for
@@ -581,11 +589,34 @@ export default function RsvpForm() {
                 </div>
               </div>
             ))}
+            {unansweredGuests.map(m => (
+              <div key={m.id ?? m.name} className="flex items-start gap-3">
+                <div className="w-5 h-5 rounded-full shrink-0 mt-0.5 border-2 border-dashed border-gold/70" />
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-sm text-charcoal">{m.name}</p>
+                  <p className="text-xs text-gold font-medium">No reply yet</p>
+                </div>
+              </div>
+            ))}
           </div>
 
+          {!closed && unansweredGuests.length > 0 && (
+            <p className="text-sm text-charcoal/70 text-center leading-relaxed mb-5 px-2">
+              We&apos;ve added {joinNames(unansweredGuests.map(m => m.firstName || m.name.split(' ')[0]))} to
+              your party. Tap the button below to add {unansweredGuests.length > 1 ? 'their replies' : 'a reply'}.
+            </p>
+          )}
+
           <div className="flex flex-col gap-3">
+            {!closed && (
+              <button onClick={enterEditMode}
+                className="w-full bg-gold text-white py-4 rounded-xl font-medium tracking-wide text-sm hover:bg-gold-light transition-colors">
+                Need to add to or update your party?
+                <span className="block text-xs font-normal text-white/85 mt-0.5 normal-case">Change your RSVP or reply for someone new</span>
+              </button>
+            )}
             <button onClick={confirmExisting}
-              className="w-full bg-olive-dark text-white py-4 rounded-xl font-medium tracking-wider uppercase text-sm hover:bg-olive-mid transition-colors">
+              className="w-full py-4 rounded-xl border-2 border-olive-mid text-olive-dark font-medium tracking-wider uppercase text-sm hover:bg-olive-light/40 transition-colors">
               Looks right, see calendar links
             </button>
             {closed ? (
@@ -594,12 +625,7 @@ export default function RsvpForm() {
                 please contact Gowtham at{' '}
                 <a href={GOWTHAM_PHONE_TEL} className="underline font-medium text-charcoal/70">{GOWTHAM_PHONE_DISPLAY}</a>.
               </p>
-            ) : (
-              <button onClick={enterEditMode}
-                className="w-full py-4 rounded-xl border-2 border-olive-light text-charcoal/60 text-sm hover:border-olive-mid hover:text-charcoal transition-colors">
-                I need to update my RSVP
-              </button>
-            )}
+            ) : null}
             <button onClick={() => setStep('lookup')}
               className="text-xs text-charcoal/30 hover:text-charcoal/50 transition-colors text-center">
               ← That&apos;s not me
