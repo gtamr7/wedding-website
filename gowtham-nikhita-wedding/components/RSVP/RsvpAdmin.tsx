@@ -446,9 +446,17 @@ export default function RsvpAdmin() {
     })
   }, [submissions, search, sortKey, sortDir, hotelOnly, sideFilter])
 
+  // Per side: parties (RSVP submissions) and the guests in them who are coming.
+  // comingParties counts only parties with at least one guest coming.
   const sideCounts = useMemo(() => {
-    const counts = { groom: 0, bride: 0, friends: 0, untagged: 0 }
-    for (const s of submissions) counts[s.side ?? 'untagged']++
+    const blank = () => ({ parties: 0, comingParties: 0, guests: 0 })
+    const counts = { groom: blank(), bride: blank(), friends: blank(), untagged: blank() }
+    for (const s of submissions) {
+      const c = counts[s.side ?? 'untagged']
+      c.parties++
+      c.guests += s.attending_count
+      if (s.attending_count > 0) c.comingParties++
+    }
     return counts
   }, [submissions])
 
@@ -551,6 +559,29 @@ export default function RsvpAdmin() {
                 <div className="text-xs uppercase tracking-widest text-charcoal/40 mt-1">{s.label}</div>
               </div>
             ))}
+          </div>
+
+          <div className="bg-white border-2 border-olive-light rounded-xl p-6">
+            <h2 className="font-display text-xl text-charcoal mb-5">Guests by Side</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {PARTY_SIDES.map(side => {
+                const st = SIDE_STYLE[side]
+                const c = sideCounts[side]
+                return (
+                  <div key={side} className={`rounded-xl p-4 ${st.row}`}>
+                    <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-charcoal/60">
+                      <span className={`w-2.5 h-2.5 rounded-full ${st.dot}`} />
+                      {st.label}
+                    </div>
+                    <div className="font-display text-4xl text-charcoal mt-2">{c.guests}</div>
+                    <div className="text-xs text-charcoal/50 mt-1">guests coming · {c.comingParties} {c.comingParties === 1 ? 'party' : 'parties'}</div>
+                  </div>
+                )
+              })}
+            </div>
+            {sideCounts.untagged.guests > 0 && (
+              <p className="text-xs text-charcoal/50 mt-4">{sideCounts.untagged.guests} more guests coming aren't tagged with a side yet.</p>
+            )}
           </div>
 
           <div className="bg-white border-2 border-olive-light rounded-xl p-6">
@@ -726,7 +757,7 @@ export default function RsvpAdmin() {
                   className={`inline-flex items-center gap-2 rounded-full border-2 px-3 py-1.5 text-xs font-medium transition-colors ${on ? st.chipOn : st.chip}`}
                 >
                   <span className={`w-2.5 h-2.5 rounded-full ${on ? 'bg-white/80' : st.dot}`} />
-                  {st.label} ({sideCounts[side]})
+                  {st.label} · {sideCounts[side].guests} guests
                 </button>
               )
             })}
@@ -737,7 +768,7 @@ export default function RsvpAdmin() {
               className={`inline-flex items-center gap-2 rounded-full border-2 px-3 py-1.5 text-xs font-medium transition-colors ${sideFilter === 'untagged' ? 'border-charcoal/60 bg-charcoal/70 text-white' : 'border-olive-light bg-white text-charcoal/50 hover:border-olive-mid'}`}
             >
               <span className="w-2.5 h-2.5 rounded-full border border-charcoal/30 bg-white" />
-              Not tagged ({sideCounts.untagged})
+              Not tagged ({sideCounts.untagged.parties})
             </button>
           </div>
 
