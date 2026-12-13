@@ -6,10 +6,12 @@ import { Lock, BarChart2, List, Mail, Inbox, Users, BedDouble, Utensils, Camera,
 import { SangeetIcon, DiyaIcon, CheersIcon } from '@/components/icons/EventIcons'
 import type { RsvpSubmission, GuestbookEntry } from '@/lib/types'
 import type { NotRsvpedParty } from '@/lib/firstWaveRecipients'
+import { PARTY_SIDES, SIDE_STYLE, type PartySide } from '@/lib/sides'
 
 type AuthState = 'loading' | 'locked' | 'unlocked'
 type SortKey = 'submitted_by' | 'submitted_at' | 'attending_count'
 type SortDir = 'asc' | 'desc'
+type SideFilter = PartySide | 'untagged' | null
 type NameCorrection = { id: string; currentName: string; suggestedName: string; requestedAt: string | null }
 
 function PinEntry({ onUnlock }: { onUnlock: (pin: string) => void }) {
@@ -146,6 +148,7 @@ export default function RsvpAdmin() {
   const [submissions, setSubmissions] = useState<RsvpSubmission[]>([])
   const [search, setSearch] = useState('')
   const [hotelOnly, setHotelOnly] = useState(false)
+  const [sideFilter, setSideFilter] = useState<SideFilter>(null)
   const [sortKey, setSortKey] = useState<SortKey>('submitted_at')
   const [sortDir, setSortDir] = useState<SortDir>('desc')
   const [loading, setLoading] = useState(true)
@@ -281,6 +284,7 @@ export default function RsvpAdmin() {
 
       ws.columns = [
         { header: 'Party',              key: 'party',     width: 26 },
+        { header: 'Side',               key: 'side',      width: 14 },
         { header: 'Total',              key: 'total',     width: 8 },
         { header: 'Hotel',              key: 'hotel',     width: 8 },
         { header: 'Phone',              key: 'phone',     width: 16 },
@@ -301,7 +305,7 @@ export default function RsvpAdmin() {
         c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: OLIVE } }
       })
       ws.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left' }
-      ws.getCell('E1').alignment = { vertical: 'middle', horizontal: 'left' }
+      ws.getCell('F1').alignment = { vertical: 'middle', horizontal: 'left' }
 
       const ordered = [...submissions].sort((a, b) =>
         a.submitted_by.localeCompare(b.submitted_by)
@@ -310,7 +314,7 @@ export default function RsvpAdmin() {
       // Party-level columns are merged down the household's rows. Grouping is
       // shown by structure rather than a fill, since a coloured row reads as
       // though the colour means something.
-      const MERGED = ['party', 'total', 'hotel', 'phone', 'notes'] as const
+      const MERGED = ['party', 'side', 'total', 'hotel', 'phone', 'notes'] as const
 
       for (const s of ordered) {
         const guests = [...s.guests].sort((a, b) => {
@@ -325,6 +329,7 @@ export default function RsvpAdmin() {
           const first = i === 0
           const row = ws.addRow({
             party:     first ? s.submitted_by : '',
+            side:      first && s.side ? SIDE_STYLE[s.side].label : '',
             total:     first ? s.guests.filter(x => x.attending).length : '',
             hotel:     first ? (s.needs_hotel ? 'Yes' : 'No') : '',
             phone:     first ? (s.contact_phone ?? '') : '',
@@ -370,12 +375,12 @@ export default function RsvpAdmin() {
           const cell = ws.getCell(startRow, col)
           cell.alignment = key === 'notes'
             ? { vertical: 'middle', horizontal: 'left', wrapText: true }
-            : { vertical: 'middle', horizontal: key === 'party' ? 'left' : 'center' }
+            : { vertical: 'middle', horizontal: key === 'party' || key === 'side' ? 'left' : 'center' }
         }
         ws.getCell(startRow, 1).font = { bold: true, color: { argb: CHARCOAL }, size: 11 }
 
         // Olive rule separating one household from the next
-        for (let c = 1; c <= 11; c++) {
+        for (let c = 1; c <= 12; c++) {
           const cell = ws.getRow(startRow).getCell(c)
           cell.border = { ...cell.border, top: { style: 'medium', color: { argb: OLIVE } } }
         }
@@ -422,6 +427,8 @@ export default function RsvpAdmin() {
   const filtered = useMemo(() => {
     let list = submissions
     if (hotelOnly) list = list.filter(s => s.needs_hotel)
+    if (sideFilter === 'untagged') list = list.filter(s => !s.side)
+    else if (sideFilter) list = list.filter(s => s.side === sideFilter)
     if (search.trim()) {
       const q = search.toLowerCase()
       list = list.filter(s =>
@@ -437,7 +444,13 @@ export default function RsvpAdmin() {
       else cmp = new Date(a.submitted_at).getTime() - new Date(b.submitted_at).getTime()
       return sortDir === 'asc' ? cmp : -cmp
     })
-  }, [submissions, search, sortKey, sortDir, hotelOnly])
+  }, [submissions, search, sortKey, sortDir, hotelOnly, sideFilter])
+
+  const sideCounts = useMemo(() => {
+    const counts = { groom: 0, bride: 0, friends: 0, untagged: 0 }
+    for (const s of submissions) counts[s.side ?? 'untagged']++
+    return counts
+  }, [submissions])
 
   const toggleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc')
@@ -619,6 +632,7 @@ export default function RsvpAdmin() {
                       {notRsvped.parties.map(p => (
                         <div key={p.partyId} className="py-2.5 text-sm">
                           <div className="flex items-center gap-2 flex-wrap">
+                            {p.side && <span className={`w-2.5 h-2.5 rounded-full ${SIDE_STYLE[p.side].dot}`} title={SIDE_STYLE[p.side].label} />}
                             <span className="font-medium text-charcoal">{p.partyName}</span>
                             {p.partlyReplied && (
                               <span className="text-[10px] uppercase tracking-wider bg-gold/15 text-gold rounded px-1.5 py-0.5">Replied, missing some</span>
@@ -698,6 +712,35 @@ export default function RsvpAdmin() {
             </button>
           </div>
 
+          {/* Side legend; each chip also filters the list to that side */}
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            {PARTY_SIDES.map(side => {
+              const st = SIDE_STYLE[side]
+              const on = sideFilter === side
+              return (
+                <button
+                  key={side}
+                  type="button"
+                  onClick={() => setSideFilter(on ? null : side)}
+                  aria-pressed={on}
+                  className={`inline-flex items-center gap-2 rounded-full border-2 px-3 py-1.5 text-xs font-medium transition-colors ${on ? st.chipOn : st.chip}`}
+                >
+                  <span className={`w-2.5 h-2.5 rounded-full ${on ? 'bg-white/80' : st.dot}`} />
+                  {st.label} ({sideCounts[side]})
+                </button>
+              )
+            })}
+            <button
+              type="button"
+              onClick={() => setSideFilter(sideFilter === 'untagged' ? null : 'untagged')}
+              aria-pressed={sideFilter === 'untagged'}
+              className={`inline-flex items-center gap-2 rounded-full border-2 px-3 py-1.5 text-xs font-medium transition-colors ${sideFilter === 'untagged' ? 'border-charcoal/60 bg-charcoal/70 text-white' : 'border-olive-light bg-white text-charcoal/50 hover:border-olive-mid'}`}
+            >
+              <span className="w-2.5 h-2.5 rounded-full border border-charcoal/30 bg-white" />
+              Not tagged ({sideCounts.untagged})
+            </button>
+          </div>
+
           {hotelOnly && (
             <p className="text-xs text-charcoal/50 mb-3">
               Showing only parties that need a room: {filtered.length} of {submissions.length}.
@@ -727,7 +770,7 @@ export default function RsvpAdmin() {
                 {filtered.length === 0 ? (
                   <tr><td colSpan={7} className="text-center py-10 text-charcoal/30">No results.</td></tr>
                 ) : filtered.map(s => (
-                  <tr key={s.id} className="border-t border-olive-light/50 hover:bg-olive-light/20 transition-colors align-top">
+                  <tr key={s.id} className={`border-t border-olive-light/50 transition-colors align-top ${s.side ? SIDE_STYLE[s.side].row : 'border-l-4 border-l-transparent hover:bg-olive-light/20'}`}>
                     <td className="px-4 py-3">
                       <span className="font-medium text-charcoal">{s.submitted_by}</span>
                       {s.notes && <div className="mt-1"><ExpandableNotes notes={s.notes} /></div>}

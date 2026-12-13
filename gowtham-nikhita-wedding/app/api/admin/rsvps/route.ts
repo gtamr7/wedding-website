@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { RsvpGuest, RsvpSubmission } from '@/lib/types'
+import { asPartySide, type PartySide } from '@/lib/sides'
 
 function makeClient() {
   return createClient(
@@ -23,6 +24,12 @@ export async function GET(request: Request) {
     .order('submitted_at', { ascending: false })
 
   if (error) return Response.json({ error: error.message }, { status: 500 })
+
+  // Whose side each party is on. If the side column is missing, the list
+  // still loads, just uncoloured.
+  const sides = new Map<string, PartySide | null>()
+  const { data: parties } = await supabase.from('guest_parties').select('id, side')
+  for (const p of parties ?? []) sides.set(p.id as string, asPartySide(p.side))
 
   // Group rows by submission_id into RsvpSubmission objects
   const bySubmission = new Map<string, typeof data>()
@@ -52,6 +59,8 @@ export async function GET(request: Request) {
       notes: first.notes ?? null,
       guests,
       attending_count: guests.filter(g => g.attending).length,
+      party_id: first.party_id ?? null,
+      side: first.party_id ? sides.get(first.party_id) ?? null : null,
     }
   })
 

@@ -1,3 +1,5 @@
+import type { PartySide } from './sides'
+
 export interface PhotoGroup {
   index: number;
   name: string;
@@ -83,6 +85,10 @@ export interface RsvpSubmission {
   guests: RsvpGuest[];
   /** Guests where attending=true */
   attending_count: number;
+  /** guest_parties.id of the household, when known */
+  party_id: string | null;
+  /** Whose side the party is on (guest_parties.side); null when untagged */
+  side: PartySide | null;
 }
 
 /** One household as the seating chart sees it, from /api/admin/seating */

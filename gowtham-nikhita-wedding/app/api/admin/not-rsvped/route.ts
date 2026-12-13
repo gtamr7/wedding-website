@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { asPartySide } from '@/lib/sides'
 import { FIRST_WAVE_RECIPIENT_PARTY_IDS, type NotRsvpedParty } from '@/lib/firstWaveRecipients'
 
 function authorized(request: Request) {
@@ -15,7 +16,7 @@ export async function GET(request: Request) {
   const ids = [...FIRST_WAVE_RECIPIENT_PARTY_IDS]
 
   const [parties, guests, responses] = await Promise.all([
-    supabase.from('guest_parties').select('id,party_name,on_hold').in('id', ids),
+    supabase.from('guest_parties').select('id,party_name,on_hold,side').in('id', ids),
     supabase.from('guest_list').select('id,name,party_id').in('party_id', ids),
     supabase.from('rsvp_responses').select('guest_list_id,party_id').in('party_id', ids),
   ])
@@ -37,6 +38,7 @@ export async function GET(request: Request) {
       partlyReplied: repliedParties.has(p.id),
       missing,
       memberCount: members.length,
+      side: asPartySide(p.side),
     })
   }
   result.sort((a, b) => a.partyName.localeCompare(b.partyName))

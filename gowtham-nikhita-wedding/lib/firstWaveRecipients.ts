@@ -1,3 +1,5 @@
+import type { PartySide } from './sides'
+
 /**
  * Parties the first-wave invitation went to through Zola, taken from Zola's
  * delivery report (Recipients.docx, shared 2026-11-04). A party counts if any
@@ -127,4 +129,5 @@ export type NotRsvpedParty = {
   partlyReplied: boolean
   missing: string[]
   memberCount: number
+  side: PartySide | null
 }
