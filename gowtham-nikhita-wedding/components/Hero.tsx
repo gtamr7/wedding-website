@@ -42,6 +42,15 @@ export default function Hero() {
         aria-hidden="true"
       />
 
+      {/* Melts the bottom of the photo into the olive of the next section,
+          so the page runs on into Our Story instead of stopping at a hard
+          edge. Outside the drift layers, so it stays put while they move. */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-[38vh] pointer-events-none"
+        style={{ background: 'linear-gradient(180deg, rgba(74,92,47,0) 0%, rgba(74,92,47,0.55) 55%, #4A5C2F 100%)' }}
+        aria-hidden="true"
+      />
+
       {/* Parallax gold glow */}
       <div className="hero-drift-glow absolute inset-0 pointer-events-none" aria-hidden="true">
         <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 50% 40% at 50% 50%, rgba(184,151,42,0.12) 0%, transparent 100%)' }} />

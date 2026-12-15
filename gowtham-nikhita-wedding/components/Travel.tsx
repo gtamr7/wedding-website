@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
-import { Sun, MapPin, Check, ExternalLink, Phone } from 'lucide-react'
+import { Sun, MapPin, Check, ExternalLink } from 'lucide-react'
 import { VENUES, HOTEL, venueMapUrl, type VenueKey } from '@/lib/wedding'
 
 // Photographs of the two venues, chosen by the couple. Each is tagged with the
@@ -260,38 +260,19 @@ export default function Travel() {
                   </div>
                   <p className="text-xs text-ivory/50 mt-2">Plus tax. The group rate covers the nights of Feb 16, 17 and 18. Please book by {HOTEL.bookBy}.</p>
 
-                  <h4 className="text-xs uppercase tracking-widest text-gold/80 mt-6 mb-3">How to book</h4>
-                  <div className="space-y-3">
-                    <div className="rounded-lg border border-gold/25 bg-gold/8 p-3">
-                      <p className="text-sm text-ivory font-medium">Feb 17 and 18, up to 2 people</p>
-                      <a
-                        href={HOTEL.bookingUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2.5 flex items-center justify-center gap-2 bg-gold text-charcoal py-3 rounded-xl font-medium text-sm tracking-wide hover:bg-gold-light transition-colors"
-                      >
-                        <ExternalLink size={15} strokeWidth={2.25} aria-hidden="true" />Book online
-                      </a>
-                    </div>
-                    <div className="rounded-xl border-2 border-gold bg-gold/15 p-4 shadow-[0_0_24px_-8px_rgba(184,151,42,0.6)]">
-                      <p className="flex items-center gap-2 text-base text-gold font-semibold">
-                        <Phone size={17} strokeWidth={2.5} aria-hidden="true" />Please call the hotel
-                      </p>
-                      <p className="text-sm text-ivory mt-1.5 leading-relaxed">
-                        If you&apos;re booking for <strong className="font-semibold">more than 2 people</strong> or
-                        for <strong className="font-semibold">dates other than Feb 17 and 18</strong>.
-                      </p>
-                      <a
-                        href={`tel:${HOTEL.phoneTel}`}
-                        className="mt-3 flex items-center justify-center gap-2 border border-gold text-gold py-3 rounded-xl font-medium text-sm tracking-wide hover:bg-gold hover:text-charcoal transition-colors"
-                      >
-                        <Phone size={15} strokeWidth={2.25} aria-hidden="true" />Call {HOTEL.phone}
-                      </a>
-                      <p className="text-xs text-ivory/70 mt-2 text-center">
-                        Give code <span className="font-sans font-semibold tracking-wider text-gold">{HOTEL.groupCode}</span>. Same number for any questions.
-                      </p>
-                    </div>
-                  </div>
+                  <a
+                    href={HOTEL.bookingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-5 flex items-center justify-center gap-2 bg-gold text-charcoal py-3 rounded-xl font-medium text-sm tracking-wide hover:bg-gold-light transition-colors"
+                  >
+                    <ExternalLink size={15} strokeWidth={2.25} aria-hidden="true" />Book online
+                  </a>
+                  <p className="text-xs text-ivory/60 mt-2.5 text-center leading-relaxed">
+                    Questions about the block? Call the hotel at{' '}
+                    <a href={`tel:${HOTEL.phoneTel}`} className="text-gold hover:text-gold-light transition-colors whitespace-nowrap">{HOTEL.phone}</a>{' '}
+                    and give code <span className="font-sans font-semibold tracking-wider text-gold">{HOTEL.groupCode}</span>.
+                  </p>
 
                   <h4 className="text-xs uppercase tracking-widest text-gold/80 mt-6 mb-3">Included with the block</h4>
                   <ul className="space-y-2">

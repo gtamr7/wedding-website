@@ -26,6 +26,26 @@ export default function OurStory() {
   const headerRef = useRef<HTMLDivElement>(null)
   const headerInView = useInView(headerRef, { once: true, margin: '-80px' })
   const [lightbox, setLightbox] = useState<string | null>(null)
+  const photoColRef = useRef<HTMLDivElement>(null)
+  const photoStackRef = useRef<HTMLDivElement>(null)
+
+  // How far the photo stack can travel down its column: the column is as
+  // tall as the story beside it. The drift itself is CSS (.story-drift in
+  // globals.css); this only hands it the distance, and keeps it current as
+  // fonts load or the window is resized.
+  useEffect(() => {
+    const col = photoColRef.current
+    const stack = photoStackRef.current
+    if (!col || !stack) return
+    const measure = () => {
+      col.style.setProperty('--story-travel', `${Math.max(0, col.offsetHeight - stack.offsetHeight)}px`)
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(col)
+    ro.observe(stack)
+    return () => ro.disconnect()
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setLightbox(null) }
@@ -56,10 +76,13 @@ export default function OurStory() {
         </motion.div>
 
         {/* Two-column: photos + narrative */}
-        <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-start">
+        <div className="story-grid grid lg:grid-cols-2 gap-16 lg:gap-24 items-start">
 
-          {/* Stacked photo cards — sticky on desktop */}
-          <div className="lg:sticky lg:top-24">
+          {/* Stacked photo cards. On desktop they drift down beside the story
+              at a slower, steady pace (see .story-drift), rather than pinning
+              and then being shoved off screen when the text runs out. */}
+          <div ref={photoColRef} className="story-photo-col">
+           <div ref={photoStackRef} className="story-drift">
             <FadeIn delay={0.1}>
               <div className="relative mx-auto" style={{ width: '100%', maxWidth: '420px', height: '500px' }}>
                 {/* Back card */}
@@ -107,6 +130,7 @@ export default function OurStory() {
                 </div>
               </div>
             </FadeIn>
+           </div>
           </div>
 
           {/* Narrative timeline */}

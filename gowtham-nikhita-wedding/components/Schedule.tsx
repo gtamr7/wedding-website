@@ -15,7 +15,7 @@ const events = [
     time: '6:00 PM – 10:00 PM',
     venue: venueLine('monastery'),
     description:
-      'The night before the wedding, and the first time both families are in one room. Performances from both sides, with time to eat and socialize.',
+      'A fun night of food, drinks, dancing, and activities to kick off the wedding.',
     dresscode: 'Festive Indian attire: lehengas, sarees, sherwanis, kurtas',
     // Warm amber for the evening celebration.
     color: 'from-amber-50 to-white',
@@ -28,7 +28,7 @@ const events = [
       date: '20270217T180000',
       endDate: '20270217T220000',
       location: venueAddress('monastery'),
-      description: 'Performances from both sides, with time to eat and socialize. Festive Indian attire.',
+      description: 'A fun night of food, drinks, dancing, and activities to kick off the wedding. Festive Indian attire.',
     },
   },
   {
@@ -64,7 +64,7 @@ const events = [
     time: '6:00 PM – 11:00 PM',
     venue: venueLine('garden'),
     description:
-      'A night of food and speeches, with an open dance floor to wrap up the week.',
+      'We wrap up the wedding with a night of food, drinks, speeches, and an open dance floor.',
     dresscode: 'Black tie, cocktail, or formal Indian attire',
     // Champagne gold for the formal evening.
     color: 'from-gold/10 to-white',
@@ -77,7 +77,7 @@ const events = [
       date: '20270218T180000',
       endDate: '20270218T230000',
       location: venueAddress('garden'),
-      description: 'A night of food and speeches, with an open dance floor. Black tie, cocktail, or formal Indian attire.',
+      description: 'We wrap up the wedding with a night of food, drinks, speeches, and an open dance floor. Black tie, cocktail, or formal Indian attire.',
     },
   },
 ]
@@ -203,7 +203,7 @@ function EventCard({ event, index }: { event: typeof events[0]; index: number })
             </span>
           </div>
 
-          <h3 className="font-display text-2xl sm:text-3xl text-charcoal">{event.name}</h3>
+          <h3 className="font-serif font-semibold text-[1.75rem] sm:text-[2.125rem] leading-tight text-charcoal">{event.name}</h3>
 
           <div className="mt-3 space-y-1 text-sm text-charcoal/70">
             <p className="flex items-center gap-1.5"><Clock size={13} className="shrink-0" />{event.time}</p>
@@ -240,7 +240,7 @@ export default function Schedule() {
           className="text-center mb-14"
         >
           <p className="text-xs tracking-widest uppercase text-[#8C7220] mb-3">Feb 17–18, 2027</p>
-          <h2 className="font-display text-5xl sm:text-6xl text-charcoal">The Events</h2>
+          <h2 className="font-serif font-medium text-5xl sm:text-6xl text-charcoal">The Events</h2>
           <div className="gold-divider w-24 mt-5 mx-auto" />
         </motion.div>
 

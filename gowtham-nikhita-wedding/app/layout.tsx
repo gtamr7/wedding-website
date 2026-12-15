@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Italiana, Jost, Pinyon_Script } from 'next/font/google'
+import { Cormorant_Garamond, Italiana, Jost, Pinyon_Script } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import ScrollResetOnRefresh from '@/components/ScrollResetOnRefresh'
@@ -45,6 +45,16 @@ const pinyon = Pinyon_Script({
   display: 'swap',
 })
 
+// The Events cards only. Italiana's lowercase e has a steep, hairline
+// crossbar, so on the ivory cards "Sangeet" read as "Sangcct". Cormorant has
+// the same high-contrast, upright feel with an e that reads as an e.
+const cormorant = Cormorant_Garamond({
+  variable: '--font-cormorant',
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  display: 'swap',
+})
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://gowthamandnikhita.com'),
   title: 'Gowtham & Nikhita · February 17–18, 2027',
@@ -65,7 +75,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${italiana.variable} ${jost.variable} ${pinyon.variable}`}>
+    <html lang="en" className={`${italiana.variable} ${jost.variable} ${pinyon.variable} ${cormorant.variable}`}>
       <body className="min-h-screen bg-ivory text-charcoal font-sans antialiased">
         <ScrollResetOnRefresh />
         <SmoothScroll />

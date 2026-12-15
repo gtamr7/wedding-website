@@ -1,6 +1,7 @@
 import { Camera, TrendingUp, PenLine, type LucideIcon } from 'lucide-react'
 import Nav from '@/components/Nav'
 import Hero from '@/components/Hero'
+import QuickLinks from '@/components/QuickLinks'
 import OurStory from '@/components/OurStory'
 import Schedule from '@/components/Schedule'
 import Travel from '@/components/Travel'
@@ -33,6 +34,7 @@ export default function HomePage() {
       <Nav />
       <main>
         <Hero />
+        <QuickLinks />
         <OurStory />
         <Schedule />
         <Travel />

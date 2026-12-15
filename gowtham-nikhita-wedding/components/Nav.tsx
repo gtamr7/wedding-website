@@ -33,13 +33,17 @@ export default function Nav() {
 
   useEffect(() => { setMenuOpen(false) }, [pathname])
 
+  // The border is always there and only its colour changes. When it was added
+  // on scroll, Tailwind v4's default border colour (currentColor, the ivory
+  // text) was the transition's starting point, so a white line flashed under
+  // the header every time it switched, scrolling down and back to the top.
   const navBg = scrolled || !isHome
-    ? 'bg-[#3A4A24]/97 shadow-sm border-b border-gold/15'
-    : 'bg-transparent'
+    ? 'bg-[#3A4A24]/97 shadow-sm border-gold/15'
+    : 'bg-transparent border-transparent'
 
   return (
     <motion.header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${navBg}`}
+      className={`fixed top-0 left-0 right-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-500 ${navBg}`}
       initial={{ y: -80 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}

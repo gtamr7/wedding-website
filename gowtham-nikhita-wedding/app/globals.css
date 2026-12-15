@@ -11,6 +11,7 @@
   --color-muted: #8A9080;
 
   --font-display: var(--font-italiana), "Didot", "Bodoni MT", Georgia, serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Garamond, Georgia, serif;
   --font-script: var(--font-pinyon), "Snell Roundhand", "Apple Chancery", cursive;
   --font-sans: var(--font-jost), "Avenir Next", "Segoe UI", system-ui, sans-serif;
 }
@@ -105,25 +106,56 @@ body {
 }
 
 /* Hero parallax, driven by scroll position on the compositor thread. Over
-   the first screen of scrolling the photo sinks, the glow sinks faster and
-   the text rises. Browsers without scroll timelines get a still hero. */
+   the first screen of scrolling the glow sinks and the text rises. Browsers without scroll timelines get a still hero. */
 @supports (animation-timeline: view()) {
   /* Progress runs from the top of the page until the hero has scrolled
      fully out, matching the framer version this replaced. */
   .hero-drift-scope { view-timeline: --hero; }
-  .hero-drift-photo, .hero-drift-glow, .hero-drift-text {
+  /* The photo itself no longer drifts. Moving that full-screen photo layer,
+     even at rest, held a 144Hz screen to 72fps at the top of the page and
+     made every scroll stutter. Measured in a production build: with it, a
+     full-page scroll had ~55 frames over 20ms; without it, none. */
+  .hero-drift-glow, .hero-drift-text {
     animation-timing-function: linear;
     animation-fill-mode: both;
     animation-timeline: --hero;
     animation-range: exit 0% exit 100%;
   }
-  .hero-drift-photo { animation-name: heroDriftPhoto; }
   .hero-drift-glow  { animation-name: heroDriftGlow; }
   .hero-drift-text  { animation-name: heroDriftText; }
 }
-@keyframes heroDriftPhoto { to { translate: 0 12%;  } }
 @keyframes heroDriftGlow  { to { translate: 0 45%;  } }
 @keyframes heroDriftText  { to { translate: 0 -15%; } }
+
+/* Our Story photo stack, desktop only. The column stretches to the height of
+   the story text, and the stack inside it slides from the top of the column
+   to the bottom while the section crosses the screen. It moves with the text
+   at the edges and slows to a float through the middle: always moving, never
+   pinned, never shoved.
+   It runs on the compositor off the scroll position. --story-travel (column
+   height minus stack height) is measured in OurStory.tsx. Browsers without
+   scroll timelines, and reduced-motion users, get the old sticky stack. */
+@media (min-width: 1024px) {
+  .story-photo-col { align-self: stretch; }
+  .story-drift { position: sticky; top: 6rem; }
+
+  @supports (animation-timeline: view()) {
+    .story-grid { view-timeline: --story; }
+    .story-drift {
+      position: relative;
+      top: auto;
+      /* Eased at both ends: the stack leaves and rejoins the text at the
+         text's own speed, so there is no jolt where the drift starts or stops. */
+      animation: storyDrift ease-in-out both;
+      animation-timeline: --story;
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+@keyframes storyDrift {
+  from { translate: 0 0; }
+  to   { translate: 0 var(--story-travel, 0px); }
+}
 
 /* Reduced-motion overrides */
 @media (prefers-reduced-motion: reduce) {
@@ -133,7 +165,10 @@ body {
     transition-duration: 0.01ms !important;
   }
   html { scroll-behavior: auto; }
-  .hero-drift-photo, .hero-drift-glow, .hero-drift-text { animation: none !important; }
+  .hero-drift-glow, .hero-drift-text { animation: none !important; }
+}
+@media (prefers-reduced-motion: reduce) and (min-width: 1024px) {
+  .story-drift { animation: none !important; position: sticky !important; top: 6rem !important; }
 }
 
 /* Ivory sections between the olive ones. Instead of a hard edge, each end
