@@ -258,7 +258,7 @@ export default function Travel() {
                       </div>
                     ))}
                   </div>
-                  <p className="text-xs text-ivory/50 mt-2">Plus tax. Please book by {HOTEL.bookBy}.</p>
+                  <p className="text-xs text-ivory/50 mt-2">Plus tax. The group rate covers the nights of Feb 16, 17 and 18. Please book by {HOTEL.bookBy}.</p>
 
                   <h4 className="text-xs uppercase tracking-widest text-gold/80 mt-6 mb-3">How to book</h4>
                   <div className="space-y-3">
