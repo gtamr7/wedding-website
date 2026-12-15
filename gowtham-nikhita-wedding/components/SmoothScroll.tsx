@@ -17,7 +17,10 @@ export default function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    const lenis = new Lenis({ autoRaf: true, lerp: 0.12 })
+    // wheelMultiplier 1.3: each wheel notch goes 30% further, since the page
+    // took a lot of scrolling to get through. A slightly higher lerp settles
+    // each notch sooner, so faster does not also feel floatier.
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.14, wheelMultiplier: 1.3 })
     window.smoothScroll = lenis
 
     // Same-page section links are written "/#story", which Lenis's own

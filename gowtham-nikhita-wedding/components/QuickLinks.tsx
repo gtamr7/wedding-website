@@ -1,10 +1,11 @@
 import Link from 'next/link'
-import { Mail, CalendarDays, Plane, CircleHelp, ListChecks, Camera, type LucideIcon } from 'lucide-react'
+import { Mail, CalendarDays, Plane, CircleHelp, ListChecks, Camera, TrendingUp, PenLine, type LucideIcon } from 'lucide-react'
 
 // The first thing under the hero. Guests were asking questions the site
 // already answers, because the answers sat below a long story and the
 // "More to Explore" cards sat at the very bottom. This puts every place a
-// guest actually needs one scroll from the top. Section links scroll with
+// guest needs one scroll from the top, and is now the only such list on the
+// page (the bottom cards were folded in here). Section links scroll with
 // Lenis (SmoothScroll.tsx catches same-page "/#..." links).
 const links: { href: string; Icon: LucideIcon; label: string; hint: string }[] = [
   { href: '/rsvp', Icon: Mail, label: 'RSVP', hint: 'Let us know if you can come' },
@@ -13,6 +14,8 @@ const links: { href: string; Icon: LucideIcon; label: string; hint: string }[] =
   { href: '/faq', Icon: CircleHelp, label: 'FAQ', hint: 'Answers to common questions' },
   { href: '/checklist', Icon: ListChecks, label: 'My Checklist', hint: 'What you still need to do' },
   { href: '/photos', Icon: Camera, label: 'Photo Line-Up', hint: 'When your group is up' },
+  { href: '/bets', Icon: TrendingUp, label: 'The Bets', hint: 'Over/unders on the big day' },
+  { href: '/guestbook', Icon: PenLine, label: 'Guestbook', hint: 'Leave us a note' },
 ]
 
 export default function QuickLinks() {
@@ -20,7 +23,7 @@ export default function QuickLinks() {
     <section aria-label="Start here" className="px-6 pt-4 pb-6 lg:pb-10">
       <div className="max-w-5xl mx-auto">
         <p className="text-xs tracking-widest uppercase text-gold text-center mb-5">Start Here</p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {links.map(({ href, Icon, label, hint }) => (
             <Link
               key={href}
