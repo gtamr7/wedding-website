@@ -204,22 +204,15 @@ body {
    between the names and the countdown. Landscape screens get the wide one
    (Hero.tsx picks it with <picture>), centred. */
 .hero-photo { object-position: 50% 35%; }
-/* Phones: the stacked names fill the top third, where our faces were. The
-   photo starts a fifth of the way down instead, its top (dark hedges)
-   fading into the backdrop, so the names sit above us, not across us. */
-@media (max-aspect-ratio: 1/1) {
-  .hero-drift-photo {
-    top: 20%;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%);
-    mask-image: linear-gradient(180deg, transparent 0, #000 18%);
-  }
-}
-/* Short phones (iPhone SE and the like): smaller names, photo a bit lower. */
-@media (max-aspect-ratio: 1/1) and (max-height: 720px) {
-  .hero-drift-photo { top: 24%; }
-  .hero-names { font-size: 2.5rem; }
-  .hero-names .hero-amp { font-size: 1.75rem; margin: 0; }
-  .hero-drift-text { padding-top: 5rem; }
+/* Phones: the photo fills the screen, our faces about a third of the way
+   down and our hands two thirds. The names go on one line, tucked up top,
+   and the countdown sits low, so the text frames us instead of covering us. */
+@media (max-width: 639px) {
+  .hero-names { font-size: clamp(2rem, 9.5vw, 2.6rem); white-space: nowrap; }
+  .hero-names .hero-amp { display: inline; font-size: 0.8em; margin: 0 0.3em; }
+  .hero-drift-text { padding-top: 4.75rem; padding-bottom: 4.5rem; }
+  .hero-drift-text > div:first-child { gap: 0.6rem; }
+  .hero-scroll-hint { display: none; }
 }
 @media (min-aspect-ratio: 1/1) {
   .hero-photo { object-position: 50% 50%; }

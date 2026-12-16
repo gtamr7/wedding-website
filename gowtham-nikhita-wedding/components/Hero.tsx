@@ -118,7 +118,7 @@ export default function Hero() {
       </div>
 
       {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-ivory/25 animate-float" aria-hidden="true">
+      <div className="hero-scroll-hint absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-ivory/25 animate-float" aria-hidden="true">
         <span className="text-[10px] tracking-widest uppercase">Scroll</span>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
           <path d="M2 5L8 11L14 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
