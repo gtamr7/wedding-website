@@ -17,22 +17,19 @@ export default function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    // A/B switch while chasing scroll tearing. Lenis moves the page from the
-    // main thread, so any hitch there shows as a judder; the browser's own
-    // wheel scrolling runs on the compositor and cannot be held up that way.
-    // ?scroll=native turns Lenis off for this browser, ?scroll=smooth turns
-    // it back on. Remembered in localStorage so it holds across pages.
-    try {
-      const pick = new URLSearchParams(location.search).get('scroll')
-      if (pick === 'native' || pick === 'smooth') localStorage.setItem('scrollMode', pick)
-      if (localStorage.getItem('scrollMode') === 'native') return
-    } catch { /* storage blocked: keep the default */ }
+    // Left over from the native-vs-smooth comparison; smooth won.
+    try { localStorage.removeItem('scrollMode') } catch { /* storage blocked */ }
 
-    // wheelMultiplier 1.3: each wheel notch goes 30% further, since the page
-    // took a lot of scrolling to get through. lerp 0.1 rather than 0.14: the
-    // higher value made the first frames after each notch jump 100px+ while
-    // later ones crept a few px, and that unevenness reads as judder.
-    const lenis = new Lenis({ autoRaf: true, lerp: 0.1, wheelMultiplier: 1.3 })
+    // A fixed short glide per wheel notch instead of lerp. Lerp never quite
+    // stops: each notch trailed off over ~1s of tiny moves, and that long
+    // smear read as motion blur. Now every notch eases out and lands in
+    // 0.4s. wheelMultiplier 1.3 keeps the extra distance per notch.
+    const lenis = new Lenis({
+      autoRaf: true,
+      duration: 0.4,
+      easing: (t) => 1 - Math.pow(1 - t, 3),
+      wheelMultiplier: 1.3,
+    })
     window.smoothScroll = lenis
 
     // Same-page section links are written "/#story", which Lenis's own
@@ -51,7 +48,8 @@ export default function SmoothScroll() {
       // A whole-pixel target. Sections can start at fractional offsets while
       // the browser rounds scroll positions, and Lenis then never settles:
       // it keeps chasing the fraction and overrides every other scroll call.
-      lenis.scrollTo(Math.round(target.getBoundingClientRect().top + window.scrollY))
+      // Longer than a wheel notch: section jumps can cross the whole page.
+      lenis.scrollTo(Math.round(target.getBoundingClientRect().top + window.scrollY), { duration: 1 })
     }
     document.addEventListener('click', onClick, true)
 

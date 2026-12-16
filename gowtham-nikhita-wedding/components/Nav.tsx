@@ -55,7 +55,7 @@ export default function Nav() {
           onClick={(e) => {
             if (pathname === '/') {
               e.preventDefault()
-              if (window.smoothScroll) window.smoothScroll.scrollTo(0)
+              if (window.smoothScroll) window.smoothScroll.scrollTo(0, { duration: 1 })
               else window.scrollTo({ top: 0, behavior: 'smooth' })
             }
           }}
