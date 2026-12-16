@@ -23,11 +23,11 @@ export default function SmoothScroll() {
     // A fixed short glide per wheel notch instead of lerp. Lerp never quite
     // stops: each notch trailed off over ~1s of tiny moves, and that long
     // smear read as motion blur. Now every notch eases out and lands in
-    // 0.4s. wheelMultiplier 1.3 keeps the extra distance per notch.
+    // 0.25s (0.4s still smeared). wheelMultiplier 1.3 keeps the extra distance per notch.
     const lenis = new Lenis({
       autoRaf: true,
-      duration: 0.4,
-      easing: (t) => 1 - Math.pow(1 - t, 3),
+      duration: 0.25,
+      easing: (t) => 1 - Math.pow(1 - t, 4),
       wheelMultiplier: 1.3,
     })
     window.smoothScroll = lenis
