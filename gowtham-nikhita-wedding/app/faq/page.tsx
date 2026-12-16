@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     q: 'Is there a hotel block?',
-    a: 'Yes, at the Hilton Cabana Miami Beach Resort: $299 a night for a king room or $329 for two queen beds, plus tax, with the resort fee waived and valet parking at $15 a night. Book with the link in the Travel section, or call 305-864-6261 with group code NGW. The group rate covers the nights of February 16, 17 and 18. Please book by January 1, as rooms in the block are limited.',
+    a: 'Yes, at the Hilton Cabana Miami Beach Resort: $329 a night for two queen beds, plus tax (king rooms in the block are sold out), with the resort fee waived and valet parking at $15 a night. Book with the link in the Travel section, or call 305-864-6261 with group code NGW. The group rate covers the nights of February 16, 17 and 18. Please book by January 1, as rooms in the block are limited.',
   },
   {
     q: 'Where can I get outfits for the events?',

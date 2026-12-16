@@ -63,7 +63,7 @@ export const HOTEL = {
   helpPhone: '(678) 499-7520',
   helpTel: '+16784997520',
   rates: [
-    { room: '1 king bed', rate: '$299' },
+    { room: '1 king bed', rate: '$299', soldOut: true },
     { room: '2 queen beds', rate: '$329' },
   ],
   perks: [

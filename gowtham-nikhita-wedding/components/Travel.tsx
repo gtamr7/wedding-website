@@ -252,13 +252,20 @@ export default function Travel() {
 
                   <div className="grid grid-cols-2 gap-3 mt-4">
                     {HOTEL.rates.map(r => (
-                      <div key={r.room} className="rounded-lg border border-gold/15 bg-black/15 p-3">
-                        <p className="font-sans text-xl font-semibold text-gold">{r.rate}<span className="text-xs font-normal text-ivory/50"> /night</span></p>
-                        <p className="text-xs text-ivory/70 mt-0.5">{r.room}</p>
-                      </div>
+                      'soldOut' in r && r.soldOut ? (
+                        <div key={r.room} className="rounded-lg border border-ivory/10 bg-black/10 p-3">
+                          <p className="font-sans text-xl font-semibold text-ivory/40">Sold out</p>
+                          <p className="text-xs text-ivory/50 mt-0.5">{r.room}</p>
+                        </div>
+                      ) : (
+                        <div key={r.room} className="rounded-lg border border-gold/15 bg-black/15 p-3">
+                          <p className="font-sans text-xl font-semibold text-gold">{r.rate}<span className="text-xs font-normal text-ivory/50"> /night</span></p>
+                          <p className="text-xs text-ivory/70 mt-0.5">{r.room}</p>
+                        </div>
+                      )
                     ))}
                   </div>
-                  <p className="text-xs text-ivory/50 mt-2">Plus tax. The group rate covers the nights of Feb 16, 17 and 18. Please book by {HOTEL.bookBy}.</p>
+                  <p className="text-xs text-ivory/50 mt-2">King rooms in the block are sold out. Plus tax. The group rate covers the nights of Feb 16, 17 and 18. Please book by {HOTEL.bookBy}.</p>
 
                   <a
                     href={HOTEL.bookingUrl}
