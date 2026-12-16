@@ -17,10 +17,22 @@ export default function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
+    // A/B switch while chasing scroll tearing. Lenis moves the page from the
+    // main thread, so any hitch there shows as a judder; the browser's own
+    // wheel scrolling runs on the compositor and cannot be held up that way.
+    // ?scroll=native turns Lenis off for this browser, ?scroll=smooth turns
+    // it back on. Remembered in localStorage so it holds across pages.
+    try {
+      const pick = new URLSearchParams(location.search).get('scroll')
+      if (pick === 'native' || pick === 'smooth') localStorage.setItem('scrollMode', pick)
+      if (localStorage.getItem('scrollMode') === 'native') return
+    } catch { /* storage blocked: keep the default */ }
+
     // wheelMultiplier 1.3: each wheel notch goes 30% further, since the page
-    // took a lot of scrolling to get through. A slightly higher lerp settles
-    // each notch sooner, so faster does not also feel floatier.
-    const lenis = new Lenis({ autoRaf: true, lerp: 0.14, wheelMultiplier: 1.3 })
+    // took a lot of scrolling to get through. lerp 0.1 rather than 0.14: the
+    // higher value made the first frames after each notch jump 100px+ while
+    // later ones crept a few px, and that unevenness reads as judder.
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.1, wheelMultiplier: 1.3 })
     window.smoothScroll = lenis
 
     // Same-page section links are written "/#story", which Lenis's own
