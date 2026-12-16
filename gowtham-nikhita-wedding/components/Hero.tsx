@@ -75,7 +75,7 @@ export default function Hero() {
           </p>
 
           <h1
-            className="font-display text-5xl sm:text-7xl lg:text-8xl text-gold leading-none tracking-wide"
+            className="hero-names font-display text-5xl sm:text-7xl lg:text-8xl text-gold leading-none tracking-wide"
             style={{
               textShadow: '0 4px 40px rgba(184,151,42,0.4), 0 2px 16px rgba(0,0,0,0.5)',
               animation: 'heroFadeUp 1s ease-out 0.3s both',
@@ -86,7 +86,7 @@ export default function Hero() {
                 Cormorant one it replaces and vanished over the photo at the
                 old size and 75% gold. Larger and in full gold it holds up,
                 and matches the footer's. */}
-            <span className="block lg:inline text-4xl sm:text-5xl lg:text-7xl text-gold my-1 sm:my-2 lg:my-0 lg:mx-6 tracking-normal">
+            <span className="hero-amp block lg:inline text-4xl sm:text-5xl lg:text-7xl text-gold my-1 sm:my-2 lg:my-0 lg:mx-6 tracking-normal">
               &amp;
             </span>
             Nikhita
