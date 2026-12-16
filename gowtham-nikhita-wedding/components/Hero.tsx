@@ -1,9 +1,15 @@
 'use client'
 
-import Image from 'next/image'
+import { getImageProps } from 'next/image'
 import Countdown from './Countdown'
 import FloatingPetals from './FloatingPetals'
 import { venueShort } from '@/lib/wedding'
+
+const heroAlt = { alt: '', priority: true, quality: 90 } as const
+const {
+  props: { srcSet: wide },
+} = getImageProps({ ...heroAlt, src: '/gallery/hero-couple-wide.jpg', width: 3339, height: 1600, sizes: '100vw' })
+const { props: tall } = getImageProps({ ...heroAlt, src: '/gallery/hero-couple-tall.jpg', width: 2400, height: 3598, sizes: '100vw' })
 
 export default function Hero() {
   // The parallax is CSS scroll-driven animation (the hero-drift-* classes in
@@ -18,18 +24,15 @@ export default function Hero() {
     >
       {/* Background photo */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-        <div className="hero-drift-photo absolute -top-[25%] -bottom-[25%] left-0 right-0">
-          <Image
-            src="/gallery/IMG_0563.jpg"
-            alt=""
-            fill
-            className="hero-photo object-cover"
-            // Capped at 2048px wide. At 100vw a 2560px screen pulled the 3840px
-            // rendition, ten megapixels to decode and paint behind a dark overlay.
-            sizes="(min-width: 1280px) 2048px, 100vw"
-            quality={90}
-            priority
-          />
+        {/* Two photos, one per screen shape: the tall one on phones, the wide
+            one on landscape screens, where the tall one could only show a
+            thin strip. <picture> so a browser downloads just the one it shows. */}
+        <div className="hero-drift-photo absolute inset-0">
+          <picture>
+            <source media="(min-aspect-ratio: 1/1)" srcSet={wide} sizes="100vw" />
+            {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from getImageProps */}
+            <img {...tall} className="hero-photo absolute inset-0 h-full w-full object-cover" />
+          </picture>
         </div>
       </div>
 
@@ -37,7 +40,7 @@ export default function Hero() {
           countdown at the bottom, lighter through the middle so the two of
           them stay visible in the photo. */}
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="hero-tint absolute inset-0 pointer-events-none"
         style={{ background: 'linear-gradient(180deg, rgba(22,30,12,0.70) 0%, rgba(22,30,12,0.45) 38%, rgba(22,30,12,0.22) 58%, rgba(22,30,12,0.40) 78%, rgba(22,30,12,0.72) 100%)' }}
         aria-hidden="true"
       />

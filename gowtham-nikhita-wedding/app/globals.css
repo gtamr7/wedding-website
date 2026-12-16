@@ -200,12 +200,16 @@ body {
    Each step is measured to put them just below the card rather than behind
    it. Plain CSS rather than Tailwind variants so the order is guaranteed:
    arbitrary min-[...] variants sorted behind 2xl and never applied. */
-/* Hero photo is a 2:3 portrait. On phones the 35% focus puts the couple
-   between the names and the countdown. On a landscape screen it is blown up
-   to the full width and only a horizontal strip shows, so 35% cut us off at
-   the waist; 50% brings our faces up below the names. */
+/* Hero photo. Phones get the tall 2:3 photo, focused at 35% so we sit
+   between the names and the countdown. Landscape screens get the wide one
+   (Hero.tsx picks it with <picture>), centred. */
 .hero-photo { object-position: 50% 35%; }
-@media (min-aspect-ratio: 1/1) { .hero-photo { object-position: 50% 50%; } }
+@media (min-aspect-ratio: 1/1) {
+  .hero-photo { object-position: 50% 50%; }
+  /* Lighter through the middle than on phones: the wide photo's dark hedges
+     already back the names, and a heavy tint made our faces look soft. */
+  .hero-tint { background: linear-gradient(180deg, rgba(22,30,12,0.60) 0%, rgba(22,30,12,0.30) 30%, rgba(22,30,12,0.08) 50%, rgba(22,30,12,0.30) 75%, rgba(22,30,12,0.70) 100%) !important; }
+}
 
 .rsvp-photo { object-position: 50% 55%; }
 
