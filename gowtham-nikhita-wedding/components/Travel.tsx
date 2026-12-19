@@ -270,9 +270,7 @@ export default function Travel() {
                       <p className="text-sm font-medium text-ivory">Our room block is full</p>
                       <p className="text-xs text-ivory/70 mt-1.5 leading-relaxed">
                         Thank you to everyone who booked! We may open a second block and will post it
-                        here if we do. If you still need a room, choose &ldquo;Yes, I need a room&rdquo;
-                        in your <a href="/rsvp" className="text-gold hover:text-gold-light transition-colors underline underline-offset-2">RSVP</a> so
-                        we know to reach out.
+                        here if we do.
                       </p>
                     </div>
                   ) : (
