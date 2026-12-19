@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     q: 'Is there a hotel block?',
-    a: 'Our block at the Hilton Cabana Miami Beach Resort is now sold out. Thank you to everyone who booked! We may open a second block and will post it in the Travel section if we do. If you still need a room, choose "Yes, I need a room" in your RSVP so we know to reach out.',
+    a: 'Our block at the Hilton Cabana Miami Beach Resort is now sold out. Thank you to everyone who booked! We may open a second block and will post it in the Travel section if we do.',
   },
   {
     q: 'Where can I get outfits for the events?',
