@@ -50,6 +50,10 @@ export type VenueKey = keyof typeof VENUES
  * are from the hotel's group coordinator. The hotel's own cut-off is Jan 26,
  * 2027, but guests are asked to book by Jan 1 so the block fills while rooms
  * are still there.
+ *
+ * `soldOut` per rate: both room types sold out as of Dec 19, 2026. When every
+ * rate is sold out the Travel card hides the booking button and asks guests to
+ * mark "I need a room" in their RSVP, in case a second block opens.
  */
 export const HOTEL = {
   name: 'Hilton Cabana Miami Beach Resort',
@@ -64,7 +68,7 @@ export const HOTEL = {
   helpTel: '+16784997520',
   rates: [
     { room: '1 king bed', rate: '$299', soldOut: true },
-    { room: '2 queen beds', rate: '$329' },
+    { room: '2 queen beds', rate: '$329', soldOut: true },
   ],
   perks: [
     'Resort fee waived',
@@ -75,6 +79,9 @@ export const HOTEL = {
     'Free bikes, paddleboards and Wi-Fi',
   ],
 } as const
+
+/** True once every room type in the block is sold out. */
+export const HOTEL_SOLD_OUT = HOTEL.rates.every(r => r.soldOut)
 
 /**
  * Flip to true once the venues are public. While false the site names no venue

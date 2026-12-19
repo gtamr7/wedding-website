@@ -3,7 +3,7 @@
 import { useRef, useState, useEffect } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { Sun, MapPin, Check, ExternalLink } from 'lucide-react'
-import { VENUES, HOTEL, venueMapUrl, type VenueKey } from '@/lib/wedding'
+import { VENUES, HOTEL, HOTEL_SOLD_OUT, venueMapUrl, type VenueKey } from '@/lib/wedding'
 
 // Photographs of the two venues, chosen by the couple. Each is tagged with the
 // venue it belongs to and rendered beneath that venue's address rather than in
@@ -252,31 +252,44 @@ export default function Travel() {
 
                   <div className="grid grid-cols-2 gap-3 mt-4">
                     {HOTEL.rates.map(r => (
-                      'soldOut' in r && r.soldOut ? (
-                        <div key={r.room} className="rounded-lg border border-ivory/10 bg-black/10 p-3">
-                          <p className="font-sans text-xl font-semibold text-ivory/40">Sold out</p>
-                          <p className="text-xs text-ivory/50 mt-0.5">{r.room}</p>
-                        </div>
-                      ) : (
-                        <div key={r.room} className="rounded-lg border border-gold/15 bg-black/15 p-3">
-                          <p className="font-sans text-xl font-semibold text-gold">{r.rate}<span className="text-xs font-normal text-ivory/50"> /night</span></p>
-                          <p className="text-xs text-ivory/70 mt-0.5">{r.room}</p>
-                        </div>
-                      )
+                      <div key={r.room} className={`rounded-lg border border-gold/15 bg-black/15 p-3 ${r.soldOut ? 'opacity-60' : ''}`}>
+                        <p className="font-sans text-xl font-semibold text-gold">
+                          {r.soldOut ? <s className="decoration-ivory/40">{r.rate}</s> : r.rate}
+                          <span className="text-xs font-normal text-ivory/50"> /night</span>
+                        </p>
+                        <p className="text-xs text-ivory/70 mt-0.5">{r.room}</p>
+                        {r.soldOut && (
+                          <p className="text-[10px] uppercase tracking-wider font-semibold text-gold/90 mt-1.5">Sold out</p>
+                        )}
+                      </div>
                     ))}
                   </div>
-                  <p className="text-xs text-ivory/50 mt-2">King rooms in the block are sold out. Plus tax. The group rate covers the nights of Feb 16, 17 and 18. Please book by {HOTEL.bookBy}.</p>
 
-                  <a
-                    href={HOTEL.bookingUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 flex items-center justify-center gap-2 bg-gold text-charcoal py-3 rounded-xl font-medium text-sm tracking-wide hover:bg-gold-light transition-colors"
-                  >
-                    <ExternalLink size={15} strokeWidth={2.25} aria-hidden="true" />Book online
-                  </a>
+                  {HOTEL_SOLD_OUT ? (
+                    <div className="mt-5 rounded-xl border border-gold/40 bg-gold/10 p-4 text-center">
+                      <p className="text-sm font-medium text-ivory">Our room block is full</p>
+                      <p className="text-xs text-ivory/70 mt-1.5 leading-relaxed">
+                        Thank you to everyone who booked! We may open a second block and will post it
+                        here if we do. If you still need a room, choose &ldquo;Yes, I need a room&rdquo;
+                        in your <a href="/rsvp" className="text-gold hover:text-gold-light transition-colors underline underline-offset-2">RSVP</a> so
+                        we know to reach out.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="text-xs text-ivory/50 mt-2">Plus tax. The group rate covers the nights of Feb 16, 17 and 18. Please book by {HOTEL.bookBy}.</p>
+                      <a
+                        href={HOTEL.bookingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-5 flex items-center justify-center gap-2 bg-gold text-charcoal py-3 rounded-xl font-medium text-sm tracking-wide hover:bg-gold-light transition-colors"
+                      >
+                        <ExternalLink size={15} strokeWidth={2.25} aria-hidden="true" />Book online
+                      </a>
+                    </>
+                  )}
                   <p className="text-xs text-ivory/60 mt-2.5 text-center leading-relaxed">
-                    Questions about the block? Call the hotel at{' '}
+                    {HOTEL_SOLD_OUT ? 'Already booked and have a question?' : 'Questions about the block?'} Call the hotel at{' '}
                     <a href={`tel:${HOTEL.phoneTel}`} className="text-gold hover:text-gold-light transition-colors whitespace-nowrap">{HOTEL.phone}</a>{' '}
                     and give code <span className="font-sans font-semibold tracking-wider text-gold">{HOTEL.groupCode}</span>.
                   </p>
