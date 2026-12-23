@@ -10,7 +10,7 @@ import { Mail, CalendarDays, Plane, CircleHelp, ListChecks, Camera, TrendingUp, 
 const links: { href: string; Icon: LucideIcon; label: string; hint: string }[] = [
   { href: '/rsvp', Icon: Mail, label: 'RSVP', hint: 'Let us know if you can come' },
   { href: '/#schedule', Icon: CalendarDays, label: 'Events', hint: 'Times, places, dress code' },
-  { href: '/#travel', Icon: Plane, label: 'Travel & Hotel', hint: 'Airports and our room block' },
+  { href: '/#travel', Icon: Plane, label: 'Travel & Hotel', hint: 'Airports and where to stay' },
   { href: '/faq', Icon: CircleHelp, label: 'FAQ', hint: 'Answers to common questions' },
   { href: '/checklist', Icon: ListChecks, label: 'My Checklist', hint: 'What you still need to do' },
   { href: '/photos', Icon: Camera, label: 'Photo Line-Up', hint: 'When your group is up' },

@@ -64,9 +64,10 @@ type ExistingRow = {
 // ── Constants ────────────────────────────────────────────────
 // Guests are asked to reply by November 10th, the first wave's deadline, which
 // WAVE_1_RSVP_CLOSE in lib/wedding.ts enforces per party. Once that passes the
-// header shows no date at all. This is the second wave's deadline and the hard
-// close for everyone: the form stops accepting submissions afterwards.
-const RSVP_CLOSE_DATE = new Date('2026-12-31T23:59:59-05:00')
+// header shows this date instead. This is the hard close for everyone (moved
+// from Dec 31 to Jan 11 on Dec 23, when the last wave went out): the form stops
+// accepting submissions afterwards.
+const RSVP_CLOSE_DATE = new Date('2027-01-11T23:59:59-05:00')
 
 // Shown to first-wave guests who missed their deadline
 const GOWTHAM_PHONE_DISPLAY = '(678) 499-7520'
@@ -441,11 +442,9 @@ export default function RsvpForm() {
             <p className="text-charcoal/50 text-sm mt-4 max-w-md mx-auto">
               We&apos;d love to have you celebrate with us. Please type your full name below.
             </p>
-            {new Date() < WAVE_1_RSVP_CLOSE && (
-              <p className="text-gold text-xs mt-3 font-medium tracking-wide">
-                Please RSVP by November 10th
-              </p>
-            )}
+            <p className="text-gold text-xs mt-3 font-medium tracking-wide">
+              Please RSVP by {new Date() < WAVE_1_RSVP_CLOSE ? 'November 10th' : 'January 11th'}
+            </p>
             <p className="text-charcoal/45 text-xs mt-1.5 max-w-sm mx-auto leading-relaxed">
               Contact the Bride or Groom directly for any questions or exceptions. Thank you!
             </p>
@@ -876,7 +875,7 @@ export default function RsvpForm() {
           {/* Hotel */}
           <div>
             <p className="block text-xs uppercase tracking-widest text-charcoal/50 mb-1">Hotel Accommodation?</p>
-            <p className="text-xs text-charcoal/35 mb-3">Our Hilton Cabana room block is sold out.</p>
+            <p className="text-xs text-charcoal/35 mb-3">We&apos;re looking into adding a hotel block. Let us know if you&apos;ll need a room.</p>
             <div className="flex gap-4">
               {([{ value: true, label: 'Yes, I need a room' }, { value: false, label: "No, I'm all set" }] as const).map(opt => (
                 <label key={String(opt.value)}

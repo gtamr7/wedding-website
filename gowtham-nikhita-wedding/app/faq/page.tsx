@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     q: 'Is there a hotel block?',
-    a: 'Our block at the Hilton Cabana Miami Beach Resort is now sold out. Thank you to everyone who booked! We may open a second block and will post it in the Travel section if we do.',
+    a: 'Not at the moment. We’re looking into adding a hotel block, along with shuttles, and will update the Travel section as soon as we know more. For now, we recommend booking a refundable room in case we aren’t able to get a block. The Hilton Cabana Miami Beach Resort, about 10 minutes from the Botanical Garden, is a good option nearby.',
   },
   {
     q: 'Where can I get outfits for the events?',

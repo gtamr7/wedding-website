@@ -2,8 +2,8 @@
 
 import { useRef, useState, useEffect } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
-import { Sun, MapPin, Check, ExternalLink } from 'lucide-react'
-import { VENUES, HOTEL, HOTEL_SOLD_OUT, venueMapUrl, type VenueKey } from '@/lib/wedding'
+import { Sun, MapPin, Check, Phone } from 'lucide-react'
+import { VENUES, HOTEL, venueMapUrl, type VenueKey } from '@/lib/wedding'
 
 // Photographs of the two venues, chosen by the couple. Each is tagged with the
 // venue it belongs to and rendered beneath that venue's address rather than in
@@ -237,67 +237,41 @@ export default function Travel() {
               <div>
                 <h3 className="font-display text-2xl text-ivory mb-1">Where to Stay</h3>
                 <div className="gold-divider w-12 mb-5" />
+                <div className="rounded-xl border border-gold/40 bg-gold/10 p-4 mb-5">
+                  <p className="text-sm font-medium text-ivory">A note on hotels and shuttles</p>
+                  <p className="text-xs text-ivory/70 mt-1.5 leading-relaxed">
+                    We&apos;re looking into adding a hotel block and shuttles, and we&apos;ll update
+                    this page as soon as we know more. For now, we recommend booking a refundable
+                    room in case we aren&apos;t able to get a block.
+                  </p>
+                </div>
+
                 <div className="rounded-xl border border-gold/30 bg-black/20 p-5 mb-5">
-                  <p className="text-[10px] uppercase tracking-wider text-gold/80 mb-1">Our room block</p>
+                  <p className="text-[10px] uppercase tracking-wider text-gold/80 mb-1">Hotel nearby</p>
                   <p className="text-ivory font-medium">{HOTEL.name}</p>
                   <p className="text-ivory/60 text-sm mt-1">{HOTEL.address}</p>
-                  <a
-                    href={HOTEL.mapUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-ivory/50 hover:text-gold transition-colors mt-1"
-                  >
-                    <MapPin size={11} className="shrink-0" />Open in Maps
-                  </a>
-
-                  <div className="grid grid-cols-2 gap-3 mt-4">
-                    {HOTEL.rates.map(r => (
-                      <div key={r.room} className={`rounded-lg border border-gold/15 bg-black/15 p-3 ${r.soldOut ? 'opacity-60' : ''}`}>
-                        <p className="font-sans text-xl font-semibold text-gold">
-                          {r.soldOut ? <s className="decoration-ivory/40">{r.rate}</s> : r.rate}
-                          <span className="text-xs font-normal text-ivory/50"> /night</span>
-                        </p>
-                        <p className="text-xs text-ivory/70 mt-0.5">{r.room}</p>
-                        {r.soldOut && (
-                          <p className="text-[10px] uppercase tracking-wider font-semibold text-gold/90 mt-1.5">Sold out</p>
-                        )}
-                      </div>
-                    ))}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
+                    <a
+                      href={HOTEL.mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs text-ivory/50 hover:text-gold transition-colors"
+                    >
+                      <MapPin size={11} className="shrink-0" />Open in Maps
+                    </a>
+                    <a
+                      href={`tel:${HOTEL.phoneTel}`}
+                      className="inline-flex items-center gap-1 text-xs text-ivory/50 hover:text-gold transition-colors"
+                    >
+                      <Phone size={11} className="shrink-0" />{HOTEL.phone}
+                    </a>
                   </div>
 
-                  {HOTEL_SOLD_OUT ? (
-                    <div className="mt-5 rounded-xl border border-gold/40 bg-gold/10 p-4 text-center">
-                      <p className="text-sm font-medium text-ivory">Our room block is full</p>
-                      <p className="text-xs text-ivory/70 mt-1.5 leading-relaxed">
-                        Thank you to everyone who booked! We may open a second block and will post it
-                        here if we do.
-                      </p>
-                    </div>
-                  ) : (
-                    <>
-                      <p className="text-xs text-ivory/50 mt-2">Plus tax. The group rate covers the nights of Feb 16, 17 and 18. Please book by {HOTEL.bookBy}.</p>
-                      <a
-                        href={HOTEL.bookingUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-5 flex items-center justify-center gap-2 bg-gold text-charcoal py-3 rounded-xl font-medium text-sm tracking-wide hover:bg-gold-light transition-colors"
-                      >
-                        <ExternalLink size={15} strokeWidth={2.25} aria-hidden="true" />Book online
-                      </a>
-                    </>
-                  )}
-                  <p className="text-xs text-ivory/60 mt-2.5 text-center leading-relaxed">
-                    {HOTEL_SOLD_OUT ? 'Already booked and have a question?' : 'Questions about the block?'} Call the hotel at{' '}
-                    <a href={`tel:${HOTEL.phoneTel}`} className="text-gold hover:text-gold-light transition-colors whitespace-nowrap">{HOTEL.phone}</a>{' '}
-                    and give code <span className="font-sans font-semibold tracking-wider text-gold">{HOTEL.groupCode}</span>.
-                  </p>
-
-                  <h4 className="text-xs uppercase tracking-widest text-gold/80 mt-6 mb-3">Included with the block</h4>
-                  <ul className="space-y-2">
-                    {HOTEL.perks.map(perk => (
-                      <li key={perk} className="flex items-start gap-2 text-sm text-ivory/70 leading-relaxed">
+                  <ul className="space-y-2 mt-4">
+                    {HOTEL.highlights.map(h => (
+                      <li key={h} className="flex items-start gap-2 text-sm text-ivory/70 leading-relaxed">
                         <Check size={15} strokeWidth={2.5} className="text-gold/80 shrink-0 mt-[3px]" aria-hidden="true" />
-                        <span>{perk}</span>
+                        <span>{h}</span>
                       </li>
                     ))}
                   </ul>

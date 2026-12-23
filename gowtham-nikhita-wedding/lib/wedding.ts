@@ -45,43 +45,25 @@ export const VENUES = {
 export type VenueKey = keyof typeof VENUES
 
 /**
- * The guest room block, signed Dec 3, 2026. Rates, perks and the cancellation
- * window are from the signed Hilton agreement; the booking link and group code
- * are from the hotel's group coordinator. The hotel's own cut-off is Jan 26,
- * 2027, but guests are asked to book by Jan 1 so the block fills while rooms
- * are still there.
- *
- * `soldOut` per rate: both room types sold out as of Dec 19, 2026. When every
- * rate is sold out the Travel card hides the booking button and asks guests to
- * mark "I need a room" in their RSVP, in case a second block opens.
+ * The hotel we point guests to. The Hilton group block (signed Dec 3, 2026,
+ * code NGW) sold out in December, and on Dec 23 the site stopped mentioning a
+ * block at all: the Travel card shows the hotel itself, says we are looking
+ * into a new block and shuttles, and suggests a refundable booking.
+ * Amenities here are the hotel's own, not block perks.
  */
 export const HOTEL = {
   name: 'Hilton Cabana Miami Beach Resort',
   address: '6261 Collins Ave, Miami Beach, FL 33140',
   mapUrl: 'https://maps.google.com/?q=' + encodeURIComponent('Hilton Cabana Miami Beach Resort, 6261 Collins Ave, Miami Beach, FL 33140'),
-  bookingUrl: 'https://www.hilton.com/en/attend-my-event/miambhf-ngw-4b848644-5b66-453d-a964-80339ce44a97/',
-  groupCode: 'NGW',
   phone: '305-864-6261',
   phoneTel: '+13058646261',
-  bookBy: 'January 1, 2027',
-  helpPhone: '(678) 499-7520',
-  helpTel: '+16784997520',
-  rates: [
-    { room: '1 king bed', rate: '$299', soldOut: true },
-    { room: '2 queen beds', rate: '$329', soldOut: true },
-  ],
-  perks: [
-    'Resort fee waived',
-    'Valet parking $15 a night',
-    'Early check-in Feb 17 requested. Call the day before to ask',
-    'Bag hold if your room isn\'t ready',
-    'Beach chairs and towels',
-    'Free bikes, paddleboards and Wi-Fi',
+  highlights: [
+    'On the beach in Mid-Beach',
+    'About 10 minutes from the Botanical Garden',
+    'Valet parking on site',
+    'Beach chairs, towels, bikes and paddleboards',
   ],
 } as const
-
-/** True once every room type in the block is sold out. */
-export const HOTEL_SOLD_OUT = HOTEL.rates.every(r => r.soldOut)
 
 /**
  * Flip to true once the venues are public. While false the site names no venue
