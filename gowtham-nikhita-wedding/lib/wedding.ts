@@ -61,7 +61,7 @@ export const HOTEL = {
     'On the beach in Mid-Beach',
     'About 10 minutes from the Botanical Garden',
     'Valet parking on site',
-    'Beach chairs, towels, bikes and paddleboards',
+    'Direct beach access',
   ],
 } as const
 
