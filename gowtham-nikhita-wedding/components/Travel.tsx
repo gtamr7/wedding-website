@@ -4,6 +4,7 @@ import { useRef, useState, useEffect } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { Sun, MapPin, Check, Phone } from 'lucide-react'
 import { VENUES, HOTEL, venueMapUrl, type VenueKey } from '@/lib/wedding'
+import WeekendMap from '@/components/WeekendMap'
 
 // Photographs of the two venues, chosen by the couple. Each is tagged with the
 // venue it belongs to and rendered beneath that venue's address rather than in
@@ -135,6 +136,67 @@ export default function Travel() {
           <div className="gold-divider w-24 mt-5 mx-auto" />
         </motion.div>
 
+        {/* Where to stay comes first: it's what guests act on, and on a phone
+            anything below the map is a long scroll away. */}
+        <div className="max-w-2xl mx-auto mb-16">
+          <FadeIn>
+            <div>
+              <h3 className="font-display text-2xl text-ivory mb-1">Where to Stay</h3>
+              <div className="gold-divider w-12 mb-5" />
+              <div className="rounded-xl border border-gold/40 bg-gold/10 p-4 mb-5">
+                <p className="text-sm font-medium text-ivory">A note on hotels and shuttles</p>
+                <p className="text-xs text-ivory/70 mt-1.5 leading-relaxed">
+                  We&apos;re looking into adding a hotel block and shuttles, and we&apos;ll update
+                  this page as soon as we know more. For now, we recommend booking a refundable
+                  room in case we aren&apos;t able to get a block.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-gold/30 bg-black/20 p-5 mb-5">
+                <p className="text-[10px] uppercase tracking-wider text-gold/80 mb-1">Hotel nearby</p>
+                <p className="text-ivory font-medium">{HOTEL.name}</p>
+                <p className="text-ivory/60 text-sm mt-1">{HOTEL.address}</p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
+                  <a
+                    href={HOTEL.mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-ivory/50 hover:text-gold transition-colors"
+                  >
+                    <MapPin size={11} className="shrink-0" />Open in Maps
+                  </a>
+                  <a
+                    href={`tel:${HOTEL.phoneTel}`}
+                    className="inline-flex items-center gap-1 text-xs text-ivory/50 hover:text-gold transition-colors"
+                  >
+                    <Phone size={11} className="shrink-0" />{HOTEL.phone}
+                  </a>
+                </div>
+
+                <ul className="space-y-2 mt-4">
+                  {HOTEL.highlights.map(h => (
+                    <li key={h} className="flex items-start gap-2 text-sm text-ivory/70 leading-relaxed">
+                      <Check size={15} strokeWidth={2.5} className="text-gold/80 shrink-0 mt-[3px]" aria-hidden="true" />
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <p className="text-sm text-ivory/60 leading-relaxed">
+                Between the ceremony and the 6 PM reception on the 18th, head back to your
+                hotel to rest and get ready.
+              </p>
+            </div>
+          </FadeIn>
+        </div>
+
+        <div className="mb-16">
+          <FadeIn>
+            <WeekendMap />
+          </FadeIn>
+        </div>
+
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
           {/* Left column */}
           <div className="space-y-10 min-w-0">
@@ -233,56 +295,6 @@ export default function Travel() {
               </div>
             </FadeIn>
 
-            <FadeIn delay={0.1}>
-              <div>
-                <h3 className="font-display text-2xl text-ivory mb-1">Where to Stay</h3>
-                <div className="gold-divider w-12 mb-5" />
-                <div className="rounded-xl border border-gold/40 bg-gold/10 p-4 mb-5">
-                  <p className="text-sm font-medium text-ivory">A note on hotels and shuttles</p>
-                  <p className="text-xs text-ivory/70 mt-1.5 leading-relaxed">
-                    We&apos;re looking into adding a hotel block and shuttles, and we&apos;ll update
-                    this page as soon as we know more. For now, we recommend booking a refundable
-                    room in case we aren&apos;t able to get a block.
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-gold/30 bg-black/20 p-5 mb-5">
-                  <p className="text-[10px] uppercase tracking-wider text-gold/80 mb-1">Hotel nearby</p>
-                  <p className="text-ivory font-medium">{HOTEL.name}</p>
-                  <p className="text-ivory/60 text-sm mt-1">{HOTEL.address}</p>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
-                    <a
-                      href={HOTEL.mapUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-ivory/50 hover:text-gold transition-colors"
-                    >
-                      <MapPin size={11} className="shrink-0" />Open in Maps
-                    </a>
-                    <a
-                      href={`tel:${HOTEL.phoneTel}`}
-                      className="inline-flex items-center gap-1 text-xs text-ivory/50 hover:text-gold transition-colors"
-                    >
-                      <Phone size={11} className="shrink-0" />{HOTEL.phone}
-                    </a>
-                  </div>
-
-                  <ul className="space-y-2 mt-4">
-                    {HOTEL.highlights.map(h => (
-                      <li key={h} className="flex items-start gap-2 text-sm text-ivory/70 leading-relaxed">
-                        <Check size={15} strokeWidth={2.5} className="text-gold/80 shrink-0 mt-[3px]" aria-hidden="true" />
-                        <span>{h}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <p className="text-sm text-ivory/60 leading-relaxed">
-                  Between the ceremony and the 6 PM reception on the 18th, head back to your
-                  hotel to rest and get ready.
-                </p>
-              </div>
-            </FadeIn>
           </div>
         </div>
       </div>
